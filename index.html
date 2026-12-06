@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#3b5bdb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#10141f" media="(prefers-color-scheme: dark)">
+<meta name="description" content="سامانه هدایت تحصیلی و انتخاب رشته پایه نهم">
+<meta property="og:type" content="website">
+<meta property="og:title" content="سامانه هدایت تحصیلی پایه نهم">
+<meta property="og:description" content="سامانه هدایت تحصیلی و انتخاب رشته پایه نهم">
+<meta property="og:image" content="icon-512.png">
+<title>سامانه هدایت تحصیلی پایه نهم</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<style>
+:root{--bg:#f1f4fb;--cd:#fff;--tx:#18203a;--mu:#5b667a;--bd:#d9dff0;--pr:#3b5bdb;--prt:#fff;--ok:#0b7a43;--okb:#d8f5e5;--no:#b42318;--nob:#fde1de;--hd:#e6ebfa;--zb:#f7f9fe;--wa:#8a5a00;--wab:#fff0c9;--a1:#3b5bdb;--a2:#7048e8;
+--sh:0 1px 2px rgba(24,32,58,.05),0 12px 28px -18px rgba(24,32,58,.35);
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1220;--cd:#192033;--tx:#e8ecf5;--mu:#9aa5bb;--bd:#2c3550;--pr:#7c96ff;--prt:#0d1220;--ok:#6fe0a5;--okb:#12382a;--no:#ff9b91;--nob:#411a17;--hd:#232c45;--zb:#1d2539;--wa:#ffd27a;--wab:#3d3112;--sh:0 1px 2px rgba(0,0,0,.3),0 14px 30px -18px rgba(0,0,0,.7);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1220;--cd:#192033;--tx:#e8ecf5;--mu:#9aa5bb;--bd:#2c3550;--pr:#7c96ff;--prt:#0d1220;--ok:#6fe0a5;--okb:#12382a;--no:#ff9b91;--nob:#411a17;--hd:#232c45;--zb:#1d2539;--wa:#ffd27a;--wab:#3d3112;--sh:0 1px 2px rgba(0,0,0,.3),0 14px 30px -18px rgba(0,0,0,.7);color-scheme:dark}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 110px)}
+*{box-sizing:border-box}
+body{margin:0;background-color:var(--bg);background-image:radial-gradient(circle at 1px 1px,color-mix(in srgb,var(--tx) 8%,transparent) 1px,transparent 0),radial-gradient(900px 420px at 100% -10%,color-mix(in srgb,var(--a1) 15%,transparent),transparent),radial-gradient(700px 360px at -10% 35%,color-mix(in srgb,var(--a2) 11%,transparent),transparent);background-size:22px 22px,auto,auto;background-repeat:repeat,no-repeat,no-repeat;min-height:100vh;color:var(--tx);font:14px/1.75 Vazirmatn,Tahoma,sans-serif;font-weight:400}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:#3b5bdb;z-index:10}
+:focus-visible{outline:2px solid var(--pr);outline-offset:2px}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--cd);border-bottom:1px solid var(--bd);box-shadow:0 8px 22px -14px rgba(20,30,70,.55)}
+.top{display:flex;align-items:center;gap:10px;padding:9px 14px;background:linear-gradient(135deg,#3b5bdb,#5f3dc4 70%,#7048e8);color:#fff}
+.top img{width:34px;height:34px;flex:none;background:#fff;border-radius:11px;padding:3px;box-shadow:0 6px 12px -6px rgba(0,0,0,.5)}
+h1{margin:0;font-size:16px;font-weight:800;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tt{background:rgba(255,255,255,.2);border-radius:20px;padding:2px 13px;font-size:12px;font-weight:500;white-space:nowrap;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+.hb{width:42px;height:42px;border-radius:13px;border:0;background:rgba(255,255,255,.2);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;cursor:pointer;flex:none;transition:background .15s}
+.hb:hover{background:rgba(255,255,255,.3)}
+.hb span{display:block;width:20px;height:2.5px;border-radius:2px;background:#fff}
+.hb span:nth-child(2){width:14px;align-self:flex-end;margin-inline-end:11px}
+#sbar{padding:8px 14px;margin:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#sbar::-webkit-scrollbar{display:none}#sbar>*{flex:none}#sbar select{max-width:210px;padding:5px 10px}#sbar .pill{padding:3px 13px}
+#ov{position:fixed;inset:0;background:rgba(10,15,30,.55);backdrop-filter:blur(2px);opacity:0;visibility:hidden;transition:opacity .2s;z-index:30}
+#ov.open{opacity:1;visibility:visible}
+#dr{position:fixed;top:0;right:0;bottom:0;width:min(84vw,320px);background:var(--cd);z-index:31;transform:translateX(105%);visibility:hidden;transition:transform .28s cubic-bezier(.2,.8,.2,1),visibility .28s;display:flex;flex-direction:column;border-radius:22px 0 0 22px;box-shadow:-14px 0 44px -12px rgba(0,0,0,.5);padding-bottom:env(safe-area-inset-bottom,0px);overflow:hidden}
+#dr.open{transform:none;visibility:visible}
+.dh{position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;padding:calc(18px + env(safe-area-inset-top,0px)) 16px 18px;background:linear-gradient(135deg,#3b5bdb,#5f3dc4 70%,#7048e8);color:#fff}
+.dh::after{content:"";position:absolute;inset-inline-start:-40px;bottom:-60px;width:150px;height:150px;border-radius:50%;border:20px solid rgba(255,255,255,.1)}
+.dh img{width:42px;height:42px;background:#fff;border-radius:13px;padding:4px;position:relative;z-index:1}
+.dt{flex:1;display:flex;flex-direction:column;line-height:1.35;min-width:0;position:relative;z-index:1}.dt b{font-size:16px;font-weight:800}.dt small{opacity:.85;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dh .x{position:relative;z-index:1;background:rgba(255,255,255,.2);border:0;color:#fff;width:36px;height:36px;border-radius:11px;cursor:pointer;font-size:16px}
+nav{display:flex;flex-direction:column;gap:3px;padding:12px;overflow-y:auto}
+.ni{display:flex;align-items:center;gap:12px;border:0;background:transparent;text-align:right;padding:8px 10px;border-radius:14px;cursor:pointer;font-size:14px;font-weight:500;transition:background .15s}
+.ni i{font-style:normal;width:40px;height:40px;border-radius:13px;display:grid;place-items:center;font-size:20px;background:color-mix(in srgb,var(--c) 17%,transparent);flex:none;transition:transform .15s}
+.ni:hover{background:var(--hd)}.ni:hover i{transform:scale(1.08) rotate(-4deg)}
+.ni.on{background:linear-gradient(270deg,color-mix(in srgb,var(--c) 16%,transparent),transparent);font-weight:800;box-shadow:inset -4px 0 0 var(--c)}
+.ni.on i{background:var(--c);box-shadow:0 8px 14px -8px var(--c);filter:saturate(1.2)}
+main{padding:14px;max-width:1200px;margin:auto}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+main>*{animation:rise .35s ease both}main>*:nth-child(2){animation-delay:.05s}main>*:nth-child(3){animation-delay:.1s}main>*:nth-child(n+4){animation-delay:.14s}
+.hero{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;gap:15px;background:linear-gradient(135deg,var(--a1),var(--a2));color:#fff;border-radius:22px;padding:20px 22px;margin-bottom:14px;box-shadow:0 18px 34px -20px var(--a1)}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(circle at 15% 130%,rgba(255,255,255,.26),transparent 45%),radial-gradient(circle at 92% -25%,rgba(255,255,255,.3),transparent 42%)}
+.hero::after{content:"";position:absolute;inset-inline-end:-46px;bottom:-70px;width:180px;height:180px;border-radius:50%;border:24px solid rgba(255,255,255,.11);z-index:-1}
+.hero i{font-style:normal;font-size:30px;font-weight:800;width:62px;height:62px;border-radius:20px;background:rgba(255,255,255,.22);box-shadow:inset 0 0 0 1px rgba(255,255,255,.38),0 10px 18px -10px rgba(0,0,0,.4);display:grid;place-items:center;flex:none}
+.hero b{font-size:19px;font-weight:800;display:block;line-height:1.4}.hero p{margin:2px 0 0;font-size:12.5px;opacity:.94}
+.hero .btn{margin-inline-start:auto;position:relative;z-index:1}
+.hero{flex-wrap:wrap}.hero>div:not(.hav){flex:1 1 180px;min-width:0}
+.hav{display:flex;flex-direction:column;align-items:center;margin-inline-start:auto;background:rgba(255,255,255,.2);box-shadow:inset 0 0 0 1px rgba(255,255,255,.3);border-radius:16px;padding:6px 14px;line-height:1.3}
+.hav b{font-size:21px}.hav span{font-size:11px;opacity:.92}.hero .hav+.btn{margin-inline-start:8px}
+button,select,input{font:inherit;color:inherit}
+.pill{border:1px solid var(--bd);background:var(--cd);border-radius:20px;padding:4px 15px;cursor:pointer;white-space:nowrap;font-weight:500;box-shadow:0 2px 6px -4px rgba(24,32,58,.4);transition:border-color .15s,transform .1s}
+.pill:hover{border-color:var(--pr)}.pill:active{transform:scale(.97)}
+.pill.on{background:linear-gradient(135deg,var(--pr),color-mix(in srgb,var(--pr) 62%,#7048e8));color:var(--prt);border-color:transparent;font-weight:700}
+.cd{position:relative;background:var(--cd);border:1px solid var(--bd);border-radius:18px;padding:16px 14px 14px;margin-bottom:14px;box-shadow:var(--sh)}
+.cd::before{content:"";position:absolute;top:-1px;inset-inline:-1px;height:4px;border-radius:18px 18px 0 0;background:linear-gradient(90deg,var(--a1),var(--a2))}
+.cd.ok::before{background:linear-gradient(90deg,#12a05d,#51cf8e)}
+.paper::after{content:"";position:absolute;inset:0;background:url(favicon.svg) center 55%/230px no-repeat;opacity:.05;pointer-events:none}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.btn{background:linear-gradient(135deg,var(--pr),color-mix(in srgb,var(--pr) 62%,#7048e8));color:var(--prt);font-weight:700;border:0;border-radius:12px;padding:8px 18px;cursor:pointer;box-shadow:0 10px 18px -10px color-mix(in srgb,var(--pr) 85%,transparent);transition:transform .12s,filter .15s}
+.btn:hover{filter:brightness(1.07);transform:translateY(-1px)}.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none;transform:none;filter:none}
+.btn.g{background:var(--hd);color:var(--tx);box-shadow:none;font-weight:500}
+input,select{background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:7px 12px;max-width:100%;transition:border-color .15s,box-shadow .15s}
+input::placeholder{color:var(--mu);opacity:.8}
+input:focus,select:focus{outline:none;border-color:var(--pr);box-shadow:0 0 0 3px color-mix(in srgb,var(--pr) 22%,transparent)}
+input[type=checkbox]{width:20px;height:20px;padding:0;accent-color:var(--pr)}
+.fm{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.fm label{display:block;color:var(--mu);font-size:12px;font-weight:500;margin-bottom:2px}.fm input{width:100%}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin-bottom:14px}
+.tile{position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;background:var(--cd);border:1px solid var(--bd);border-radius:18px;padding:12px 14px;box-shadow:var(--sh)}
+.tile::after{content:"";position:absolute;inset-inline-end:-16px;top:-18px;width:62px;height:62px;border-radius:50%;background:color-mix(in srgb,var(--c) 13%,transparent)}
+.tile i{position:relative;z-index:1;font-style:normal;font-size:22px;width:46px;height:46px;border-radius:15px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 17%,transparent);flex:none}
+.tile b{display:block;font-size:24px;line-height:1.15;font-weight:800;color:color-mix(in srgb,var(--c) 78%,var(--tx))}.tile span{font-size:12px;color:var(--mu)}
+.sc{overflow-x:auto;border:1px solid var(--bd);border-radius:14px;background:var(--cd);box-shadow:var(--sh)}
+table{border-collapse:collapse;width:100%;background:var(--cd)}
+th,td{border:1px solid color-mix(in srgb,var(--bd) 70%,transparent);padding:5px 8px;text-align:center;white-space:nowrap}
+th{background:var(--hd);font-size:12px;font-weight:700}
+.sc tr:nth-child(even)>td:not(.ok):not(.no):not(.wa){background:var(--zb)}
+.sc tr:hover>td:not(.ok):not(.no):not(.wa){background:color-mix(in srgb,var(--pr) 10%,var(--cd))}
+td.l:nth-child(2){position:sticky;right:0;z-index:1;background:var(--cd);box-shadow:-8px 0 10px -8px rgba(0,0,0,.25);font-weight:500}
+td input{width:62px;text-align:center;padding:3px;border-radius:9px}
+td input.g3{background:var(--okb);color:var(--ok);font-weight:700}
+td input.g2{background:color-mix(in srgb,var(--okb) 45%,var(--bg))}
+td input.g1{background:var(--wab);color:var(--wa)}
+td input.g0{background:var(--nob);color:var(--no);font-weight:700}
+td.l{text-align:right}
+.ok{background:var(--okb);color:var(--ok)}.no{background:var(--nob);color:var(--no)}.wa{background:var(--wab);color:var(--wa)}
+td.ok,td.no{font-weight:700}
+.tag{display:inline-block;border-radius:12px;padding:0 11px;margin:2px;font-size:12px;font-weight:500}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.chip{background:var(--cd);border:1px solid var(--bd);border-radius:20px;padding:2px 13px;font-size:12px;font-weight:500;box-shadow:0 2px 6px -4px rgba(24,32,58,.4)}
+.mu{color:var(--mu);font-size:12px}
+.ct{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px}
+.sg{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;text-align:center;margin-top:30px}
+.sg div{border-top:1px solid var(--bd);padding-top:6px}
+.bh{margin:16px 0 8px;font-size:15px;font-weight:800}
+.bh2{margin:12px 0 4px;font-size:12px;color:var(--mu);font-weight:700}
+.hb2{display:grid;grid-template-columns:minmax(110px,180px) 1fr auto;gap:10px;align-items:center;padding:3px 0;font-size:13px}
+.hbar{height:12px;border-radius:8px;background:var(--hd);overflow:hidden}
+@keyframes grow{from{width:0}}
+.hbar i{display:block;height:100%;border-radius:8px;min-width:3px;background:linear-gradient(90deg,var(--c),color-mix(in srgb,var(--c) 55%,#fff));animation:grow .9s cubic-bezier(.2,.8,.2,1)}
+.hv{font-weight:700;min-width:70px;text-align:left}.hv small{font-weight:400;color:var(--mu)}
+.fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-bottom:14px}
+.fc{border:1px solid var(--bd);border-radius:16px;background:var(--cd);overflow:hidden;box-shadow:var(--sh)}
+.fc .fh{display:flex;justify-content:space-between;align-items:center;padding:10px 13px;font-size:14px}
+.fc.y .fh{background:var(--okb);color:var(--ok)}.fc.n .fh{background:var(--nob);color:var(--no)}
+.fr{display:grid;grid-template-columns:1fr auto auto;gap:6px 10px;padding:8px 13px 9px;border-top:1px solid var(--bd);font-size:13px}
+.fr .okt{color:var(--ok);font-weight:700}.fr .not{color:var(--no);font-weight:700}
+.pb{grid-column:1/-1;height:6px;border-radius:4px;background:var(--hd);overflow:hidden}.pb i{display:block;height:100%;border-radius:4px;animation:grow .9s cubic-bezier(.2,.8,.2,1)}
+.pb.y i{background:linear-gradient(90deg,#12a05d,#51cf8e)}.pb.n i{background:linear-gradient(90deg,#e03131,#ff8787)}
+.rings{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:10px;margin-top:10px}
+.rg{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px 8px;border-radius:16px;background:var(--bg);border:1px solid var(--bd);font-size:12px;text-align:center;font-weight:500}
+.rg svg{color:var(--tx)}
+.login{text-align:center;margin:12px auto 16px;max-width:420px}
+.login img{filter:drop-shadow(0 14px 18px rgba(59,91,219,.4));animation:float 4s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-7px)}}
+.login h2{margin:8px 0 2px;font-size:23px;font-weight:800}.login p{margin:0;color:var(--mu);font-size:13px}
+.empty{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;padding:28px 10px;color:var(--mu)}
+.empty i{font-style:normal;font-size:42px}.empty b{color:var(--tx);font-size:15px}
+.seg{display:inline-flex;background:var(--hd);border-radius:15px;padding:4px;gap:4px;margin-bottom:12px}
+.seg button{border:0;background:transparent;padding:7px 18px;border-radius:12px;cursor:pointer;font-weight:500;transition:background .15s}
+.seg button.on{background:var(--cd);box-shadow:var(--sh);font-weight:800;color:var(--pr)}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}.dgrid>.cd{margin-bottom:0}
+.frow{display:grid;grid-template-columns:minmax(110px,170px) 1fr auto;gap:10px;align-items:center;width:100%;text-align:right;border:1px solid transparent;background:transparent;border-radius:12px;padding:6px 8px;cursor:pointer;font-size:13px;transition:background .15s,border-color .15s}
+.frow:hover{background:var(--hd)}.frow.on{background:color-mix(in srgb,var(--c) 10%,var(--cd));border-color:var(--c);font-weight:700}
+.dtop{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.rq{margin:8px 0}.rqh{display:flex;justify-content:space-between;gap:8px;font-size:13px;flex-wrap:wrap}
+.mbar{position:relative;height:12px;border-radius:8px;background:var(--hd);margin-top:4px}
+.mbar i{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,var(--a1),var(--a2));animation:grow .9s cubic-bezier(.2,.8,.2,1)}
+.mbar u{position:absolute;top:-4px;bottom:-4px;width:3px;border-radius:2px;background:var(--no);text-decoration:none}
+.nchip{border:1px solid var(--bd);background:var(--cd);border-radius:20px;padding:2px 12px;cursor:pointer;font-size:12px;font-weight:500;transition:border-color .15s,transform .1s}
+.nchip:hover{border-color:var(--pr);transform:translateY(-1px)}.nchip.near{background:var(--wab);color:var(--wa);border-color:transparent}.nchip small{opacity:.85}
+.hist{display:flex;align-items:stretch;gap:6px;height:170px;margin:12px 0 6px}
+.hist .col{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px}
+.hist .bw{flex:1;width:100%;display:flex;align-items:flex-end}
+.hist .bw i{display:block;width:100%;min-height:3px;border-radius:8px 8px 3px 3px;background:linear-gradient(0deg,var(--a1),var(--a2));transition:height .6s}
+.hist em{font-style:normal;color:var(--mu)}
+.hint{text-align:center;color:var(--mu);font-size:13px;margin:12px 0}
+.svgbox{display:flex;justify-content:center;margin-top:6px}
+.need{grid-column:1/-1;font-size:12px;color:var(--wa)}.need.imp{color:var(--no)}
+dialog{border:0;border-radius:22px;padding:0;width:min(92vw,400px);background:var(--cd);color:var(--tx);box-shadow:0 30px 60px -20px rgba(0,0,0,.6);overflow:hidden}
+dialog[open]{animation:rise .25s ease both}
+dialog::backdrop{background:rgba(10,15,30,.55);backdrop-filter:blur(2px)}
+.dgh{display:flex;align-items:center;gap:10px;padding:14px 16px;background:linear-gradient(135deg,#3b5bdb,#5f3dc4 70%,#7048e8);color:#fff}
+.dgh b{flex:1;font-size:15px}.dgh .x{background:rgba(255,255,255,.2);border:0;color:#fff;width:34px;height:34px;border-radius:10px;cursor:pointer}
+.dgb{padding:16px}.dge{color:var(--no);font-size:12.5px;min-height:18px;margin-top:6px}
+@media print{dialog{display:none}}
+.pc{display:none}
+#ms{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 20px;border-radius:14px;box-shadow:0 14px 30px -10px rgba(0,0,0,.55);font-weight:500;display:none;z-index:40;max-width:90%}
+body.stu #hb,body.stu #sbar,body.stu #dr,body.stu #ov,body.stu .tt,body.gate #hb,body.gate #sbar,body.gate #dr,body.gate #ov,body.gate .tt{display:none}
+@media(max-width:480px){.tt{display:none}.hero{padding:16px;gap:12px}.hero i{width:52px;height:52px;font-size:26px}.hero b{font-size:17px}.hb2{grid-template-columns:1fr auto;}.hb2 .hbar{grid-column:1/-1;order:3}}
+@media(max-width:480px){.frow{grid-template-columns:1fr auto}.frow .hbar{grid-column:1/-1;order:3}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media print{header,#dr,#ov,.hero,.nopr{display:none!important}main{padding:0}main>*{animation:none}body{background:#fff;color:#000}body::before{display:none}.cd{box-shadow:none}.cd::before{display:none}.accT{display:none!important}.pc{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pc .k{border:1px dashed #666;border-radius:8px;padding:8px;font-size:12px;break-inside:avoid;word-break:break-all}}
+</style>
+</head>
+<body>
+<header><div class="top"><button id="hb" class="hb" aria-label="منو" aria-expanded="false" onclick="nav(true)"><span></span><span></span><span></span></button><img src="favicon.svg" alt="" width="30" height="30"><h1>سامانه هدایت تحصیلی پایه نهم</h1><span id="tt" class="tt"></span></div>
+<div class="bar nopr" id="sbar"></div></header>
+<div id="ov" onclick="nav(false)"></div>
+<aside id="dr" aria-hidden="true"><div class="dh"><img src="favicon.svg" alt="" width="34" height="34"><div class="dt"><b>هدایت تحصیلی</b><small id="dsn"></small></div><button class="x" aria-label="بستن" onclick="nav(false)">✕</button></div><nav id="nv"></nav></aside>
+<main id="mn"></main>
+<div id="ms"></div>
+<dialog id="dg"></dialog>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const C=[['riazi','ریاضی'],['oloom','علوم تجربی'],['ghera','قرائت فارسی'],['imla','املاء فارسی'],['insha','انشاء فارسی'],['adab','ادبیات فارسی'],['arabi','زبان عربی'],['motale','مطالعات اجتماعی'],['maaref','معارف اسلامی'],['kar','کار و فناوری'],['honar','فرهنگ و هنر']];
+const CN=Object.fromEntries(C),GN={7:'هفتم',8:'هشتم',9:'نهم'};
+// [شاخه، رشته/زمینه، حداقل میانگین هر درس، بدون ضریب اطمینان]
+const F=[['نظری','ریاضی فیزیک',{riazi:14,oloom:13},1],['نظری','علوم تجربی',{oloom:14,riazi:13},1],['نظری','ادبیات و علوم انسانی',{adab:14,motale:13,arabi:12}],['نظری','علوم و معارف اسلامی',{maaref:14,arabi:13,adab:12}],
+['فنی و حرفه‌ای','صنعت و هنر',{riazi:10,oloom:10,kar:12,honar:12}],['فنی و حرفه‌ای','خدمات',{riazi:10,kar:12,honar:12}],['فنی و حرفه‌ای','کشاورزی',{oloom:10,kar:12,honar:12}],
+['کاردانش','صنعت و هنر',{riazi:10,kar:12,honar:12}],['کاردانش','خدمات',{riazi:10,kar:12,honar:12}],['کاردانش','کشاورزی',{oloom:10,kar:12,honar:12}]];
+const BR=['نظری','فنی و حرفه‌ای','کاردانش'],fn=f=>f[0]+' · '+f[1];
+const STU=location.hash=='#student',MGR=location.hash=='#manager';
+let ROLE='',MG=null,ML=null,ADOK=true;
+let D={schools:[{sc:{n:'',m:'',a:'',g:'نهم'},st:[]}],i:0},tab='info',gr=7,cur=0,flt='',q='',br='';
+try{const d=localStorage.getItem('hd2'),o=localStorage.getItem('hd1');if(d)D=JSON.parse(d);else if(o){const x=JSON.parse(o);D.schools[0]={sc:x.sc,st:x.st}}}catch(e){}
+const S={get sc(){return D.schools[D.i].sc},set sc(v){D.schools[D.i].sc=v},get st(){return D.schools[D.i].st},set st(v){D.schools[D.i].st=v}};
+const store=()=>{if(ROLE=='manager')return;try{localStorage.setItem('hd2',JSON.stringify(D))}catch(e){}};
+const inBr=s=>!br||(br=='__'?!(s.b||'').trim():(s.b||'').trim()==br);
+const vis=()=>S.st.map((s,i)=>[s,i]).filter(([s])=>inBr(s));
+const save=()=>{store();if((user||MG)&&synced&&auto){clearTimeout(tm);tm=setTimeout(()=>push(true),1500)}};
+const num=v=>{const x=parseFloat(v);return isNaN(x)?0:x};
+const fm=x=>(+x).toLocaleString('fa-IR',{maximumFractionDigits:2});
+const gv=(s,g,k)=>{const o=s['g'+g]||{};return k=='adab'?(num(o.ghera)+num(o.imla)+num(o.insha))/3:num(o[k])};
+const av=(s,k)=>(gv(s,7,k)+gv(s,8,k)+3*gv(s,9,k))/5;           // وزن ۱، ۱، ۳ تقسیم بر ۵
+const okF=(s,f)=>Object.entries(f[2]).every(([k,t])=>av(s,k)>=t-1e-9);
+const tg=(s,f,k)=>Math.max(10,(5*f[2][k]-gv(s,7,k)-gv(s,8,k))/3+(f[3]?0:1)); // نمره لازم در پایه نهم
+const T=[['info','مشخصات آموزشگاه'],['sc','نمرات پایه‌ها'],['an','تحلیل هدایت تحصیلی'],['db','داشبورد رشته‌ها'],['bf','رشته افراد'],['ct','قرارداد و نمرات هدف'],['ac','حساب دانش‌آموزان'],['cl','حساب ابری'],['ad','مدیران مدرسه']];
+function render(){if(!ROLE)return showGate();if(!allowed(tab))tab=TT()[0][0];hdr();const c=TC[tab]||TC.info;document.documentElement.style.setProperty('--a1',c[0]);document.documentElement.style.setProperty('--a2',c[1]);
+$('#tt').textContent=T.find(t=>t[0]==tab)[1];$('#dsn').textContent=S.sc.n||'مدرسه بدون نام';
+$('#nv').innerHTML=TT().map(t=>`<button class="ni ${t[0]==tab?'on':''}" style="--c:${TC[t[0]][0]}" onclick="tab='${t[0]}';nav(false);render();scrollTo(0,0)"><i>${TI[t[0]]}</i><span>${t[1]}</span></button>`).join('');
+$('#mn').innerHTML=hero()+(TB[tab]||'')+{info:vInfo,sc:vSc,an:vAn,db:vDb,bf:vBf,ct:vCt,ac:vAc,cl:vCl,ad:vAd}[tab]();if(tab=='bf')bft();if(tab=='ad'&&ML===null)adLoad();if(ROLE=='manager'&&tab=='info')lockInfo();else if(ROLE=='manager'&&!MG.tabs.includes('sc'))$('#mn').querySelectorAll('label.btn').forEach(e=>e.style.display='none')}
+function vInfo(){const s=S.sc,i=(k,l)=>`<div><label>${l}</label><input value="${esc(s[k])}" onchange="S.sc.${k}=this.value;save();hdr()"></div>`;
+return statTiles()+`<div class="cd"><b>🏫 مشخصات آموزشگاه</b><div class="fm" style="margin-top:8px">${i('n','نام آموزشگاه')}${i('m','نام مدیر')}${i('a','نام مشاور')}${i('g','پایه')}</div></div>
+<div class="cd"><div class="bar"><b>دانش‌آموزان (${fm(S.st.length)} نفر)</b><input id="nn" placeholder="نام و نام خانوادگی"><input id="nf" placeholder="نام پدر"><input id="nb" list="bl" placeholder="شعبه (مثلاً نهم الف)" value="${esc(br&&br!='__'?br:lb)}" style="width:150px"><datalist id="bl">${brs().map(b=>`<option value="${esc(b)}">`).join('')}</datalist><button class="btn" onclick="addS()">افزودن</button>
+<button class="btn g" onclick="if(confirm('همه داده‌ها پاک شود؟')){S.st=[];save();render()}">پاک‌کردن دانش‌آموزان این مدرسه</button></div>
+<div class="mu">فایل اصلی (asl_hedayat.xlsx) را مستقیم وارد کنید: شیت‌های «هفتم»، «هشتم»، «نهم» و «مشخصات آموزشگاه» خوانده می‌شوند. در غیر این صورت، اولین شیت به‌عنوان نمرات همین پایه خوانده می‌شود: ستون‌ها ردیف، نام، نام پدر و سپس ۱۱ درس به همان ترتیب فایل.</div>
+${brChips()}<div class="sc" style="margin-top:8px"><table><tr><th>ردیف</th><th>نام و نام خانوادگی</th><th>نام پدر</th><th>شعبه</th><th></th></tr>${S.st.map((s,i)=>`<tr><td>${fm(i+1)}</td><td class="l">${esc(s.n)}</td><td>${esc(s.f)}</td><td><input value="${esc(s.b)}" list="bl" placeholder="—" style="width:120px" onchange="S.st[${i}].b=this.value.trim();lb=S.st[${i}].b;save();render()"></td><td><button class="pill" onclick="S.st.splice(${i},1);save();render()">حذف</button></td></tr>`).join('')}</table></div>${S.st.length?'':emp('🎒','هنوز دانش‌آموزی ثبت نشده','نام اولین دانش‌آموز را بالا بنویسید یا فایل اکسل را وارد کنید')}</div>`}
+let lb='';
+const brs=()=>[...new Set(S.st.map(s=>(s.b||'').trim()).filter(Boolean))];
+const brChips=()=>{const b=brs();return b.length?`<div class="chips" style="margin-top:8px"><span class="mu">شعبه‌ها:</span>${b.map(x=>`<span class="chip">${esc(x)}: ${fm(S.st.filter(s=>(s.b||'').trim()==x).length)} نفر</span>`).join('')}</div>`:''};
+function addS(){const n=$('#nn').value.trim();if(!n)return;lb=$('#nb').value.trim();S.st.push({n,f:$('#nf').value.trim(),b:lb,g7:{},g8:{},g9:{}});save();render()}
+const DEF={u:'https://usblfxbewxjigskxapoe.supabase.co',k:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVzYmxmeGJld3hqaWdza3hhcG9lIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI3NzE1MTMsImV4cCI6MjEwODM0NzUxM30.Nfu1skeiZq5wRJ9ilV8LVCtkRtGYTOJhL0mKY-7flBw'};
+const cfg=()=>DEF;
+let rec=false,sb=null,user=null,synced=false,auto=true,tm,mt,nb=false;
+const msg=t=>{const m=$('#ms');m.textContent=t;m.style.display='block';clearTimeout(mt);mt=setTimeout(()=>m.style.display='none',4500)};
+const tb=(m,e,t)=>`<div class="bar nopr"><label class="btn g">ورود از اکسل<input type="file" accept=".xlsx,.xls" hidden onchange="imp(this.files[0],'${m}');this.value=''"></label><label class="btn g">ورود از PDF<input type="file" accept=".pdf,application/pdf" hidden onchange="impPdf(this.files[0],'${m}');this.value=''"></label><button class="btn g" onclick="${e}">خروج به اکسل</button><button class="btn g" onclick="${t}">دانلود قالب نمونه</button></div>`;
+const TB={info:tb('all','expFull()','tplFull()'),sc:tb('g','expGrade()','tplGrade()'),an:tb('all','expAn()','tplFull()'),bf:tb('all','expBf()','tplFull()'),ct:tb('all','expCt()','tplFull()')};
+function imp(file,mode){if(!file)return;const r=new FileReader();r.onload=e=>{try{const wb=XLSX.read(e.target.result,{type:'array'}),N=wb.SheetNames;
+const rows=n=>XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:''});
+const each=(rs,fn)=>rs.forEach(r=>{if(r[0]!==''&&isFinite(r[0])&&typeof r[1]=='string'&&r[1].trim())fn(r,r[1].trim())});
+const get=(n,f)=>{let s=S.st.find(x=>x.n==n);if(!s){s={n,f:String(f||'').trim(),g7:{},g8:{},g9:{}};S.st.push(s)}return s};
+const rd=(rs,g)=>each(rs,(r,n)=>{const s=get(n,r[2]);C.forEach((c,j)=>{if(c[0]!='adab'){const v=r[3+j];s['g'+g][c[0]]=v===''?'':Math.min(20,num(v))}})});
+const gs=[7,8,9].filter(g=>N.includes(GN[g]));
+if(mode=='g')rd(rows(N.includes(GN[gr])?GN[gr]:N[0]),gr);
+else{gs.forEach(g=>rd(rows(GN[g]),g));if(N.includes('دانش آموزان'))each(rows('دانش آموزان'),(r,n)=>{const s=get(n,r[2]);if(String(r[3]??'').trim())s.b=String(r[3]).trim()});
+if(!gs.length&&!N.includes('دانش آموزان'))rd(rows(N[0]),gr);
+if(N.includes('مشخصات آموزشگاه'))rows('مشخصات آموزشگاه').forEach(r=>{const m={'نام آموزشگاه':'n','نام مدیر':'m','نام مشاور':'a','پایه':'g'}[String(r[1]).trim()];if(m&&String(r[2]).trim())S.sc[m]=String(r[2]).trim()})}
+save();render();msg('ورود به «'+(S.sc.n||'مدرسه')+'» انجام شد ('+fm(S.st.length)+' دانش‌آموز)')}catch(x){msg('خواندن فایل ممکن نبود')}};r.readAsArrayBuffer(file)}
+function vSc(){const cs=C.map(c=>`<th>${c[1]}</th>`).join('');
+return `<div class="bar nopr">${[7,8,9].map(g=>`<button class="pill ${g==gr?'on':''}" onclick="gr=${g};render()">${GN[g]}</button>`).join('')}<span class="mu">نمرات پایانی ${gr==9?'دی':'خرداد'}‌ماه پایه ${GN[gr]} · بازه ۰ تا ۲۰ · ادبیات فارسی میانگین قرائت، املاء و انشاء است</span></div>
+<div class="sc"><table><tr><th>ردیف</th><th>نام و نام خانوادگی</th><th>نام پدر</th><th>شعبه</th>${cs}</tr>${vis().map(([s,i],j)=>`<tr><td>${fm(j+1)}</td><td class="l">${esc(s.n)}</td><td>${esc(s.f)}</td><td>${esc(s.b)}</td>${C.map(c=>c[0]=='adab'?`<td id="a${i}" class="mu">${fm(gv(s,gr,'adab'))}</td>`:`<td><input class="${gc(s['g'+gr][c[0]])}" type="number" min="0" max="20" step="0.25" value="${s['g'+gr][c[0]]??''}" onchange="sv(${i},'${c[0]}',this)"></td>`).join('')}</tr>`).join('')||'<tr><td colspan="15">ابتدا دانش‌آموز اضافه یا از اکسل وارد کنید.</td></tr>'}</table></div>`}
+function sv(i,k,el){const v=el.value===''?'':Math.min(20,Math.max(0,num(el.value)));el.value=v;el.className=gc(v);S.st[i]['g'+gr][k]=v;save();if('ghera imla insha'.includes(k))$('#a'+i).textContent=fm(gv(S.st[i],gr,'adab'))}
+const BASE=['riazi','oloom','adab','motale','arabi','maaref','kar','honar'];
+function vAn(){const hd=BR.map(b=>`<th colspan="${F.filter(f=>f[0]==b).length}">شاخه ${b}</th>`).join('');
+const cnt=F.map(f=>vis().filter(([s])=>okF(s,f)).length);
+return fbars()+`<div class="mu" style="margin-bottom:8px">میانگین وزنی = (هفتم + هشتم + ۳×نهم) ÷ ۵ · احراز هر رشته یعنی میانگین همه دروس آن رشته حداقل برابر حد نصاب باشد. روی هر خانه بروید تا شرط رشته دیده شود.</div>
+<div class="sc"><table><tr><th rowspan="2">ردیف</th><th rowspan="2">نام</th><th rowspan="2">شعبه</th><th colspan="${BASE.length}">میانگین وزنی دروس</th>${hd}</tr>
+<tr>${BASE.map(k=>`<th>${CN[k]}</th>`).join('')}${F.map(f=>`<th>${f[1]}</th>`).join('')}</tr>
+${vis().map(([s],i)=>`<tr><td>${fm(i+1)}</td><td class="l">${esc(s.n)}</td><td>${esc(s.b)}</td>${BASE.map(k=>`<td>${fm(av(s,k))}</td>`).join('')}${F.map(f=>{const o=okF(s,f);return `<td class="${o?'ok':'no'}" title="${Object.entries(f[2]).map(([k,t])=>CN[k]+' ≥ '+t+' (شما '+fm(av(s,k))+')').join('\n')}">${o?'احراز شد':'احراز نشد'}</td>`}).join('')}</tr>`).join('')}
+<tr><th></th><th>تعداد احراز</th><th></th><th colspan="${BASE.length}"></th>${cnt.map(c=>`<th>${fm(c)}</th>`).join('')}</tr></table></div>`}
+function vBf(){return `<div class="bar nopr"><select onchange="flt=this.value;bft()"><option value="">همه رشته‌ها</option>${F.map((f,i)=>`<option value="${i}" ${flt==i&&flt!==''?'selected':''}>${fn(f)}</option>`).join('')}</select><input placeholder="جستجوی نام…" value="${esc(q)}" oninput="q=this.value;bft()"></div><div class="chips">${F.map(f=>`<span class="chip">${fn(f)}: ${fm(vis().filter(([s])=>okF(s,f)).length)}</span>`).join('')}</div><div id="bf"></div>`}
+function bft(){const L=S.st.map((s,i)=>[s,i]).filter(([s])=>inBr(s)&&(flt===''||okF(s,F[flt]))&&s.n.includes(q));
+$('#bf').innerHTML=`<div class="sc"><table><tr><th>ردیف</th><th>نام و نام خانوادگی</th><th>نام پدر</th><th>شعبه</th><th>رشته‌های احرازشده</th></tr>${L.map(([s],j)=>{const ok=F.filter(f=>okF(s,f));return `<tr><td>${fm(j+1)}</td><td class="l">${esc(s.n)}</td><td>${esc(s.f)}</td><td>${esc(s.b)}</td><td class="l">${ok.map(f=>`<span class="tag ok">${fn(f)}</span>`).join('')||'<span class="mu">هیچ رشته‌ای</span>'}</td></tr>`}).join('')}</table></div>`}
+function vCt(){const L=vis();if(!L.length)return '<div class="cd">دانش‌آموزی در این شعبه نیست.</div>';if(!L.some(([,i])=>i==cur))cur=L[0][1];const s=S.st[cur];
+return `<div class="bar nopr"><select onchange="cur=+this.value;render()">${L.map(([x,i])=>`<option value="${i}" ${i==cur?'selected':''}>${esc(x.n)}</option>`).join('')}</select><button class="btn" onclick="try{window.print()}catch(e){}">چاپ قرارداد</button><span class="mu">در هر جدول: ردیف اول میانگین فعلی، ردیف دوم نمره لازم در پایه نهم</span>${s.ack?'<span class="tag ok">✔ قرارداد مطالعه شد</span>':''}</div>`+ctDoc(s,S.sc)}
+function ctDoc(s,sc){const blk=f=>{const ks=Object.keys(f[2]);return `<div class="sc"><table><tr><th colspan="${ks.length}">${fn(f)}</th></tr><tr>${ks.map(k=>`<th>${CN[k]}</th>`).join('')}</tr><tr>${ks.map(k=>`<td class="${av(s,k)>=f[2][k]-1e-9?'ok':'no'}">${fm(av(s,k))}</td>`).join('')}</tr>
+<tr>${ks.map(k=>{const t=tg(s,f,k);return `<td class="${t>20?'wa':''}" title="${t>20?'بیش از ۲۰؛ دست‌یافتنی نیست':''}">${fm(Math.min(t,99))}${t>20?' ⚠':''}</td>`}).join('')}</tr>
+<tr><td colspan="${ks.length}" class="${okF(s,f)?'ok':'no'}">${okF(s,f)?'احراز شد':'احراز نشد'}</td></tr></table></div>`};
+return `<div class="cd paper"><div style="text-align:center"><b>بسمه تعالی</b><br><b>قرارداد آموزشی پیرامون تجزیه و تحلیل نمرات سال هفتم و هشتم و هدایت تحصیلی دانش‌آموز</b></div>
+<p>نام و نام خانوادگی: <b>${esc(s.n)}</b> · نام پدر: <b>${esc(s.f)}</b> · پایه: <b>${esc(sc.g)}</b> · آموزشگاه: <b>${esc(sc.n)}</b></p>
+<p class="mu">با توجه به نمرات کسب‌شده، وضعیت انتخاب رشته دانش‌آموز به شرح ذیل است. نمره هدف پایه نهم برابر است با (۵ × حد نصاب − مجموع هفتم و هشتم) ÷ ۳ به‌علاوه ۱ نمره اطمینان (به‌جز ریاضی و علوم در رشته‌های ریاضی فیزیک و علوم تجربی) و حداقل ۱۰.</p>
+${BR.map(b=>`<h4>شاخه ${b}</h4><div class="ct">${F.filter(f=>f[0]==b).map(blk).join('')}</div>`).join('')}
+<div class="sg"><div>دانش‌آموز<br>${esc(s.n)}</div><div>ولی دانش‌آموز<br>${esc(s.f)}</div><div>مدیر آموزشگاه<br>${esc(sc.m)}</div><div>مشاور آموزشگاه<br>${esc(sc.a)}</div></div></div>`}
+const wbk=sh=>{const w=XLSX.utils.book_new();sh.forEach(([n,a])=>XLSX.utils.book_append_sheet(w,XLSX.utils.aoa_to_sheet(a),n));w.Workbook={Views:[{RTL:true}]};return w};
+const dl=(w,n)=>{try{XLSX.writeFile(w,n+(S.sc.n?'-'+S.sc.n:'')+'.xlsx')}catch(e){msg('دانلود ممکن نشد')}};
+const HD=['ردیف','نام و نام خانوادگی','نام پدر',...C.map(c=>c[1])];
+const gRows=(g,L)=>[HD,...L.map((s,i)=>[i+1,s.n,s.f,...C.map(c=>c[0]=='adab'?+gv(s,g,'adab').toFixed(2):(s['g'+g][c[0]]??''))])];
+const infoRows=()=>[['','نام آموزشگاه',S.sc.n],['','نام مدیر',S.sc.m],['','نام مشاور',S.sc.a],['','پایه',S.sc.g]];
+const stuRows=L=>[['ردیف','نام و نام خانوادگی','نام پدر','شعبه'],...L.map((s,i)=>[i+1,s.n,s.f,s.b||''])];
+const smp=()=>[1,2].map(i=>{const o={riazi:14+i,oloom:15,ghera:15,imla:14,insha:16,arabi:17,motale:15,maaref:18,kar:18,honar:17};return {n:'دانش‌آموز نمونه '+i,f:'پدر نمونه '+i,b:'نهم الف',g7:o,g8:o,g9:o}});
+const GUIDE=[['راهنمای قالب'],['۱) نمرات هر پایه در شیت همان پایه نوشته می‌شود؛ ستون‌ها: ردیف، نام، نام پدر، سپس ۱۱ درس به همین ترتیب.'],['۲) ستون ادبیات فارسی خودکار است و هنگام ورود نادیده گرفته می‌شود.'],['۳) نمره‌ها بین ۰ تا ۲۰ است؛ خانه خالی یعنی نمره وارد نشده.'],['۴) ردیف‌های نمونه را پاک و اطلاعات واقعی را جایگزین کنید. نام هر دانش‌آموز در همه شیت‌ها باید یکسان باشد.']];
+const expFull=()=>dl(wbk([['مشخصات آموزشگاه',infoRows()],['دانش آموزان',stuRows(S.st)],...[7,8,9].map(g=>[GN[g],gRows(g,S.st)])]),'hedayat-tahsili');
+const expGrade=()=>dl(wbk([[GN[gr],gRows(gr,S.st.filter(inBr))]]),'nomarat-'+GN[gr]);
+const tplFull=()=>dl(wbk([['راهنما',GUIDE],['مشخصات آموزشگاه',[['','نام آموزشگاه','(نام آموزشگاه)'],['','نام مدیر','(نام مدیر)'],['','نام مشاور','(نام مشاور)'],['','پایه','نهم']]],['دانش آموزان',stuRows(smp())],...[7,8,9].map(g=>[GN[g],gRows(g,smp())])]),'ghaleb-hedayat');
+const tplGrade=()=>dl(wbk([['راهنما',GUIDE],[GN[gr],gRows(gr,smp())]]),'ghaleb-'+GN[gr]);
+const expAn=()=>dl(wbk([['تحلیل هدایت تحصیلی',[['ردیف','نام',...BASE.map(k=>CN[k]),...F.map(fn)],...S.st.filter(inBr).map((s,i)=>[i+1,s.n,...BASE.map(k=>+av(s,k).toFixed(2)),...F.map(f=>okF(s,f)?'احراز شد':'احراز نشد')])]]]),'tahlil-hedayat');
+const expBf=()=>{const L=S.st.filter(s=>inBr(s)&&(flt===''||okF(s,F[flt]))&&s.n.includes(q));dl(wbk([['رشته افراد',[['ردیف','نام','نام پدر','رشته‌های احرازشده'],...L.map((s,i)=>[i+1,s.n,s.f,F.filter(f=>okF(s,f)).map(fn).join(' ، ')])]]]),'reshte-afrad')};
+const expCt=()=>{const s=S.st[cur];if(!s)return msg('دانش‌آموزی نیست');const a=[['شاخه','رشته','درس','حد نصاب','میانگین فعلی','نمره هدف پایه نهم','وضعیت رشته']];F.forEach(f=>Object.keys(f[2]).forEach(k=>a.push([f[0],f[1],CN[k],f[2][k],+av(s,k).toFixed(2),+tg(s,f,k).toFixed(2),okF(s,f)?'احراز شد':'احراز نشد'])));dl(wbk([['نمرات هدف',a]]),'gharardad-'+s.n)};
+// ---------- ظاهر، منو و شعبه ----------
+const TC={info:['#3b5bdb','#7048e8'],sc:['#099268','#0b7285'],an:['#7048e8','#c2255c'],db:['#1971c2','#7048e8'],bf:['#d9480f','#e8590c'],ct:['#c92a2a','#a61e4d'],ac:['#0b7285','#3b5bdb'],cl:['#495057','#364fc7'],ad:['#862e9c','#c2255c']};
+const TI={info:'🏫',sc:'📝',an:'📊',db:'🎯',bf:'🧭',ct:'📜',ac:'🔑',cl:'☁️',ad:'👥'};
+const TD={info:'ثبت اطلاعات مدرسه، دانش‌آموزان و شعبه‌های کلاسی',sc:'ورود نمرات هفتم تا نهم؛ با انتخاب شعبه فقط همان شعبه نمایش داده می‌شود',an:'میانگین وزنی دروس و احراز هر رشته',db:'نمای کلی و تک‌دانش‌آموزی رشته‌ها؛ روی رشته، درس یا نام دانش‌آموز بزنید',bf:'هر دانش‌آموز مجاز به انتخاب کدام رشته‌هاست',ct:'قرارداد آموزشی و نمره لازم در پایه نهم',ac:'ساخت نام کاربری و رمز عبور دانش‌آموزان و پیگیری مطالعه قرارداد',cl:'ورود، ارسال و دریافت اطلاعات از ابر',ad:'ساخت نام کاربری و رمز برای مدیران مدرسه و تعیین مدرسه‌ها و بخش‌های مجاز هر مدیر'};
+const hero=()=>`<div class="hero nopr"><i>${TI[tab]}</i><div><b>${T.find(t=>t[0]==tab)[1]}</b><p>${TD[tab]}${br&&tab!='info'&&tab!='cl'?' · شعبه: '+(br=='__'?'بدون شعبه':esc(br)):''}</p></div></div>`;
+function nav(o){$('#dr').classList.toggle('open',o);$('#ov').classList.toggle('open',o);$('#dr').setAttribute('aria-hidden',String(!o));$('#hb').setAttribute('aria-expanded',String(o))}
+document.addEventListener('keydown',e=>{if(e.key=='Escape')nav(false)});
+const emp=(i,t,d)=>`<div class="empty"><i>${i}</i><b>${t}</b><span>${d}</span></div>`;
+const tile=(ic,v,l,c)=>`<div class="tile" style="--c:${c}"><i>${ic}</i><div><b>${v}</b><span>${l}</span></div></div>`;
+const statTiles=()=>`<div class="tiles nopr">${tile('🎒',fm(S.st.length),'دانش‌آموز','#3b5bdb')}${tile('🏷️',fm(brs().length),'شعبه','#7048e8')}${tile('🏫',fm(D.schools.length),'مدرسه','#099268')}${tile('🔑',fm(S.st.filter(s=>s.u).length),'حساب دانش‌آموز','#d9480f')}</div>`;
+const gc=v=>v===''||v==null?'':v>=17?'g3':v>=14?'g2':v>=10?'g1':'g0';
+const BCOL=['#3b5bdb','#d9480f','#099268','#7048e8'];
+const fbars=()=>{const L=vis(),n=L.length||1;return `<div class="cd nopr"><b>📊 تعداد احراز هر رشته</b>${BR.map((b,bi)=>`<div class="bh2">شاخه ${b}</div>`+F.filter(f=>f[0]==b).map(f=>{const c=L.filter(([s])=>okF(s,f)).length,p=Math.round(c/n*100);return `<div class="hb2" style="--c:${BCOL[bi%4]}"><span>${f[1]}</span><div class="hbar"><i style="width:${p}%"></i></div><span class="hv">${fm(c)} <small>(${fm(p)}٪)</small></span></div>`}).join('')).join('')}</div>`};
+// ---------- حساب دانش‌آموزان ----------
+const RAND='abcdefghjkmnpqrstuvwxyz23456789';
+const rnd=(n,al)=>{const a=new Uint32Array(n);crypto.getRandomValues(a);return [...a].map(x=>al[x%al.length]).join('')};
+const allU=()=>new Set(D.schools.flatMap(h=>h.st.map(s=>s.u).filter(Boolean)));
+function mkAcc(s,used){let u;do{u='s'+rnd(6,'0123456789')}while(used.has(u));used.add(u);s.u=u;s.pw=rnd(7,RAND);s.up=false}
+function accAll(){const used=allU();let n=0;vis().forEach(([s])=>{if(!s.u){mkAcc(s,used);n++}});save();render();msg(n?fm(n)+' حساب ساخته شد؛ برای فعال‌شدن «ارسال حساب‌ها به ابر» را بزنید':'همه دانش‌آموزان این بخش حساب دارند')}
+function accOne(i){const s=S.st[i];if(s.up&&!confirm('رمز جدید برای «'+s.n+'» ساخته شود؟ رمز قبلی بعد از ارسال به ابر از کار می‌افتد.'))return;
+if(s.u&&s.up){s.pw=rnd(7,RAND);s.up=false}else{const u=allU();u.delete(s.u);mkAcc(s,u)}save();render()}
+const accErr=e=>{const m=String(e&&e.message||e);return /unauthorized/i.test(m)?'نشست شما تمام شده؛ دوباره وارد شوید':/forbidden/i.test(m)?'این بخش برای شما مجاز نیست':/Could not find the function|schema cache|does not exist/i.test(m)?'ابتدا فایل supabase-setup.sql را یک‌بار در Supabase اجرا کنید':/duplicate key|unique/i.test(m)?'نام کاربری تکراری بود؛ برای دانش‌آموزان ارسال‌نشده «حساب جدید» بزنید و دوباره ارسال کنید':fe(m)};
+async function accPush(){try{if(!user&&!MG)return msg('ابتدا در «حساب ابری» وارد شوید');
+if(!await push(true))return;
+const h=D.schools[D.i],L=h.st.filter(s=>s.u&&s.pw).map(s=>({school_id:h.cid,full_name:s.n,username:s.u,password:s.pw}));
+if(!L.length)return msg('ابتدا برای دانش‌آموزان حساب بسازید');
+ck(await (MG?sb.rpc('mgr_set_accounts',{p_token:MG.token,p:L}):sb.rpc('teacher_set_accounts',{p:L})));h.st.forEach(s=>{if(s.u&&s.pw)s.up=true});save();
+await accStat(true);render();msg('حساب‌ها در ابر فعال شد؛ لینک و رمزها را به دانش‌آموزان بدهید')}catch(e){msg(accErr(e))}}
+async function accStat(quiet){try{if(!user&&!MG)return quiet||msg('ابتدا در «حساب ابری» وارد شوید');const h=D.schools[D.i];if(!h.cid)return quiet||msg('ابتدا حساب‌ها را به ابر ارسال کنید');
+const d=ck(await (MG?sb.rpc('mgr_list_accounts',{p_token:MG.token,p_school:h.cid}):sb.rpc('teacher_list_accounts',{p_school:h.cid}))),m=Object.fromEntries(d.map(x=>[x.full_name,x]));
+h.st.forEach(s=>{const x=m[s.n];s.ack=x&&x.ack_at||'';if(x&&!s.u){s.u=x.username;s.up=true}});save();if(!quiet){render();msg('وضعیت قرارداد به‌روز شد')}}catch(e){quiet||msg(accErr(e))}}
+const cpL=()=>{const e=$('#sl');e.select();const ok=()=>msg('لینک کپی شد');try{navigator.clipboard.writeText(e.value).then(ok,()=>{document.execCommand('copy');ok()})}catch(x){document.execCommand('copy');ok()}};
+const accXls=()=>dl(wbk([['حساب دانش‌آموزان',[['ردیف','نام و نام خانوادگی','نام پدر','شعبه','نام کاربری','رمز عبور'],...vis().map(([s],i)=>[i+1,s.n,s.f,s.b||'',s.u||'',s.pw||''])]]]),'hesab-daneshamoozan');
+function vAc(){const L=vis(),link=location.href.split('#')[0]+'#student';
+const nA=L.filter(([s])=>s.u).length,nU=L.filter(([s])=>s.u&&s.up).length,nR=L.filter(([s])=>s.ack).length;
+const tag=s=>!s.u?'<span class="tag no">بدون حساب</span>':s.up?'<span class="tag ok">فعال</span>':'<span class="tag wa">ارسال‌نشده</span>';
+const ct=s=>s.ack?`<span class="tag ok">✔ ${esc(new Date(s.ack).toLocaleDateString('fa-IR'))}</span>`:(s.u&&s.up?'<span class="tag wa">مطالعه نشده</span>':'<span class="mu">—</span>');
+return `<div class="cd nopr"><b>لینک ورود دانش‌آموزان</b><div class="bar" style="margin-top:8px"><input id="sl" dir="ltr" readonly value="${esc(link)}" style="flex:1;min-width:220px"><button class="btn" onclick="cpL()">کپی لینک</button></div><div class="mu">این لینک بعد از انتشار روی GitHub Pages کار می‌کند. دانش‌آموز با نام کاربری و رمز عبور خودش وارد می‌شود، وضعیت هدایت تحصیلی را می‌بیند و قرارداد را تأیید می‌کند. رمزها فقط روی همین دستگاه نگه‌داری می‌شوند و در ابر فقط نسخه رمزنگاری‌شده ذخیره می‌شود. برای تعیین دستی نام کاربری و رمز هر دانش‌آموز از «ویرایش» و برای فرستادن حساب به او از «ارسال» استفاده کنید.</div></div>
+<div class="cd accT"><div class="bar nopr"><button class="btn" onclick="accAll()">ساخت حساب برای دانش‌آموزان بدون حساب</button><button class="btn g" onclick="accPush()">ارسال حساب‌ها به ابر</button><button class="btn g" onclick="accStat()">به‌روزرسانی وضعیت قرارداد</button><button class="btn g" onclick="accXls()">خروجی اکسل</button><button class="btn g" onclick="window.print()">چاپ کارت‌ها</button></div>
+<div class="chips nopr"><span class="chip">حساب‌ساخته‌شده: ${fm(nA)} از ${fm(L.length)}</span><span class="chip">فعال در ابر: ${fm(nU)}</span><span class="chip">قرارداد مطالعه‌شده: ${fm(nR)}</span></div>
+<div class="sc"><table><tr><th>ردیف</th><th>نام و نام خانوادگی</th><th>شعبه</th><th>نام کاربری</th><th>رمز عبور</th><th>وضعیت حساب</th><th>قرارداد</th><th></th></tr>${L.map(([s,i],j)=>`<tr><td>${fm(j+1)}</td><td class="l">${esc(s.n)}</td><td>${esc(s.b)}</td><td dir="ltr">${esc(s.u||'—')}</td><td dir="ltr">${esc(s.pw||'—')}</td><td>${tag(s)}</td><td>${ct(s)}</td><td><button class="pill" onclick="accEdit(${i})">✎ ویرایش</button> <button class="pill" onclick="accSend(${i})">📤 ارسال</button> <button class="pill" onclick="accOne(${i})">${s.u?(s.up?'رمز جدید':'حساب جدید'):'ساخت حساب'}</button></td></tr>`).join('')||'<tr><td colspan="8">دانش‌آموزی در این بخش نیست.</td></tr>'}</table></div></div>
+<div class="pc">${L.filter(([s])=>s.u&&s.pw).map(([s])=>`<div class="k"><b>${esc(s.n)}</b><div>${esc(S.sc.n)}${s.b?' · '+esc(s.b):''}</div><div>آدرس: <span dir="ltr">${esc(link)}</span></div><div>نام کاربری: <b dir="ltr">${esc(s.u)}</b></div><div>رمز عبور: <b dir="ltr">${esc(s.pw)}</b></div></div>`).join('')}</div>`}
+// ---------- داشبورد رشته‌ها ----------
+let dm='all',dF=-1,dBr='',dS=-1,dC='riazi';
+const short=(s,f)=>Math.max(0,...Object.entries(f[2]).map(([k,t])=>t-av(s,k)));
+const clsAv=(L,k)=>L.length?L.reduce((a,s)=>a+av(s,k),0)/L.length:0;
+const donut=(p,lab,c)=>{const R=34,L=2*Math.PI*R;return `<svg viewBox="0 0 90 90" width="104" height="104" role="img" aria-label="${esc(lab)}"><circle cx="45" cy="45" r="${R}" fill="none" stroke="var(--hd)" stroke-width="11"/><circle cx="45" cy="45" r="${R}" fill="none" stroke="${c}" stroke-width="11" stroke-linecap="round" stroke-dasharray="${(L*p/100).toFixed(1)} ${L.toFixed(1)}" transform="rotate(-90 45 45)"/><text x="45" y="51" text-anchor="middle" font-size="18" font-weight="800" fill="currentColor">${fm(p)}٪</text></svg>`};
+const radar=(s,L)=>{const N=BASE.length,R=84,cx=190,cy=150,pt=(k,r)=>{const a=-Math.PI/2+2*Math.PI*k/N;return [cx+r*Math.cos(a),cy+r*Math.sin(a)]};
+const poly=v=>v.map((x,k)=>pt(k,R*x/20).map(n=>n.toFixed(1)).join(',')).join(' ');
+const rings=[5,10,15,20].map(v=>`<polygon points="${poly(BASE.map(()=>v))}" fill="none" stroke="var(--bd)"/>`).join('');
+const axes=BASE.map((k,i)=>{const [x,y]=pt(i,R);return `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="var(--bd)"/>`}).join('');
+const labs=BASE.map((k,i)=>{const [x,y]=pt(i,R+16),c=Math.cos(-Math.PI/2+2*Math.PI*i/N);return `<text x="${x.toFixed(1)}" y="${(y+4).toFixed(1)}" text-anchor="${Math.abs(c)<.3?'middle':c>0?'start':'end'}" font-size="11" fill="currentColor">${CN[k]}</text>`}).join('');
+const mine=BASE.map(k=>av(s,k)),cl=BASE.map(k=>clsAv(L,k));
+return `<svg viewBox="0 0 380 300" width="100%" style="direction:ltr;max-width:420px" role="img" aria-label="نمودار رادار دروس">${rings}${axes}<polygon points="${poly(cl)}" fill="none" stroke="var(--mu)" stroke-width="2" stroke-dasharray="5 4"/><polygon points="${poly(mine)}" fill="var(--a1)" fill-opacity=".25" stroke="var(--a1)" stroke-width="2.5"/>${mine.map((v,k)=>{const [x,y]=pt(k,R*v/20);return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.5" fill="var(--a1)"/>`}).join('')}${labs}</svg>`};
+const trend=(s,L,k)=>{const W=320,H=190,pl=30,pr=14,pt0=16,pb=28,xs=g=>pl+(g-7)*(W-pl-pr)/2,ys=v=>pt0+(20-v)*(H-pt0-pb)/20;
+const grid=[0,5,10,15,20].map(v=>`<line x1="${pl}" x2="${W-pr}" y1="${ys(v)}" y2="${ys(v)}" stroke="var(--bd)"/><text x="${pl-6}" y="${ys(v)+4}" text-anchor="end" font-size="10" fill="var(--mu)">${fm(v)}</text>`).join('');
+const mine=[7,8,9].map(g=>gv(s,g,k)),cl=[7,8,9].map(g=>L.length?L.reduce((a,x)=>a+gv(x,g,k),0)/L.length:0);
+const line=(v,c,d)=>`<polyline points="${v.map((y,i)=>xs(7+i)+','+ys(y)).join(' ')}" fill="none" stroke="${c}" stroke-width="${d?2:3}" ${d?'stroke-dasharray="5 4"':''} stroke-linecap="round" stroke-linejoin="round"/>`;
+const dots=mine.map((y,i)=>`<circle cx="${xs(7+i)}" cy="${ys(y)}" r="5" fill="var(--a1)" stroke="var(--cd)" stroke-width="2"/><text x="${xs(7+i)}" y="${ys(y)-10}" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">${fm(y)}</text>`).join('');
+const xl=[7,8,9].map(g=>`<text x="${xs(g)}" y="${H-8}" text-anchor="middle" font-size="11" fill="var(--mu)">${GN[g]}</text>`).join('');
+return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="direction:ltr;max-width:460px" role="img" aria-label="روند نمرات ${CN[k]}">${grid}${line(cl,'var(--mu)',1)}${line(mine,'var(--a1)')}${dots}${xl}</svg>`};
+const fc2=(s,f)=>{const ok=okF(s,f);return `<div class="fc ${ok?'y':'n'}"><div class="fh"><b>${f[1]} <small class="mu">${f[0]}</small></b><span>${ok?'✔ احراز شد':'✘ فاصله '+fm(short(s,f))+' نمره'}</span></div>${Object.entries(f[2]).map(([k,t])=>{const a=av(s,k),g=a>=t-1e-9,need=tg(s,f,k);return `<div class="fr"><span>${CN[k]}</span><span class="mu">حد نصاب ${fm(t)}</span><span class="${g?'okt':'not'}">${fm(a)}</span><div class="pb ${g?'y':'n'}"><i style="width:${Math.max(3,Math.min(100,a/t*100)).toFixed(0)}%"></i></div>${g?'':`<div class="need ${need>20?'imp':''}">نمره لازم در پایه نهم: <b>${need>20?'بیش از ۲۰ (دست‌نیافتنی)':fm(need)}</b></div>`}</div>`}).join('')}</div>`};
+function dbAll(){const V=vis(),L=V.map(([s])=>s),n=L.length;
+const avg=L.reduce((a,s)=>a+gpa(s),0)/n,any=L.filter(s=>F.some(f=>okF(s,f))).length;
+const FL=F.map(f=>({f,c:L.filter(s=>okF(s,f)).length})).filter(x=>!dBr||x.f[0]==dBr);
+if(dF>=0&&!FL.some(x=>F.indexOf(x.f)==dF))dF=-1;
+const tiles=`<div class="tiles">${tile('🎒',fm(n),'دانش‌آموز','#3b5bdb')}${tile('📈',fm(avg),'میانگین معدل کل','#099268')}${tile('🎯',fm(Math.round(any/n*100))+'٪','حداقل یک رشته','#7048e8')}${tile('⚠️',fm(n-any),'بدون هیچ رشته','#d9480f')}</div>`;
+const chips=`<div class="chips"><button class="pill ${dBr?'':'on'}" onclick="dBr='';dbU()">همه شاخه‌ها</button>${BR.map(b=>`<button class="pill ${dBr==b?'on':''}" onclick="dBr='${b}';dbU()">${b}</button>`).join('')}</div>`;
+const bars=FL.map(({f,c})=>{const i=F.indexOf(f),p=Math.round(c/n*100);return `<button class="frow ${dF==i?'on':''}" style="--c:${BCOL[BR.indexOf(f[0])%4]}" onclick="dF=${i};dbU()"><span>${f[1]}</span><div class="hbar"><i style="width:${p}%"></i></div><span class="hv">${fm(c)} <small>(${fm(p)}٪)</small></span></button>`}).join('');
+let det='';
+if(dF>=0){const f=F[dF],el=L.filter(s=>okF(s,f)),ne=L.filter(s=>!okF(s,f)),p=Math.round(el.length/n*100),idx=s=>S.st.indexOf(s);
+const req=Object.entries(f[2]).map(([k,t])=>{const a=clsAv(L,k);return `<div class="rq"><div class="rqh"><span>${CN[k]}</span><span>میانگین کلاس <b>${fm(a)}</b> · حد نصاب <b>${fm(t)}</b></span></div><div class="mbar"><i style="width:${a/20*100}%"></i><u style="inset-inline-start:${t/20*100}%"></u></div></div>`}).join('');
+const near=ne.map(s=>[s,short(s,f)]).filter(([,g])=>g<=1.5).sort((a,b)=>a[1]-b[1]);
+const nm=s=>`<button class="nchip" onclick="dm='one';dS=${idx(s)};dbU()">${esc(s.n)}</button>`;
+const nearH=near.map(([s])=>{const w=Object.entries(f[2]).filter(([k,t])=>av(s,k)<t-1e-9).map(([k,t])=>CN[k]+' −'+fm(t-av(s,k))).join('، ');return `<button class="nchip near" onclick="dm='one';dS=${idx(s)};dbU()">${esc(s.n)} <small>${w}</small></button>`}).join('');
+const bl=brs(),cmp=bl.length>1&&!br?`<div class="bh2">مقایسه شعبه‌ها</div>`+bl.map((b,bi)=>{const m=L.filter(s=>(s.b||'').trim()==b),c=m.filter(s=>okF(s,f)).length,pp=m.length?Math.round(c/m.length*100):0;return `<div class="hb2" style="--c:${BCOL[bi%4]}"><span>${esc(b)}</span><div class="hbar"><i style="width:${pp}%"></i></div><span class="hv">${fm(c)}/${fm(m.length)} <small>(${fm(pp)}٪)</small></span></div>`}).join(''):'';
+det=`<div class="cd"><div class="dtop">${donut(p,fn(f),BCOL[BR.indexOf(f[0])%4])}<div><b style="font-size:16px">${fn(f)}</b><div class="mu">${fm(el.length)} نفر از ${fm(n)} نفر احراز شده‌اند</div></div></div><div class="bh2">شرایط رشته و وضعیت کلاس (خط قرمز = حد نصاب)</div>${req}${cmp}<div class="bh2">احرازشده‌ها (${fm(el.length)}) — روی نام بزنید</div><div class="chips">${el.map(nm).join('')||'<span class="mu">هنوز کسی نیست</span>'}</div><div class="bh2">نزدیک به احراز؛ کمتر از ۱٫۵ نمره فاصله (${fm(near.length)})</div><div class="chips">${nearH||'<span class="mu">کسی نیست</span>'}</div></div>`}
+else{const cn=Array(F.length+1).fill(0);L.forEach(s=>cn[F.filter(f=>okF(s,f)).length]++);const mx=Math.max(1,...cn);
+det=`<div class="dgrid"><div class="cd"><b>📊 توزیع تعداد رشته‌های احرازشده</b><div class="hist">${cn.map((c,k)=>`<div class="col"><span>${fm(c)}</span><div class="bw"><i style="height:${c/mx*100}%"></i></div><em>${fm(k)}</em></div>`).join('')}</div><div class="mu">محور افقی: تعداد رشته‌هایی که دانش‌آموز احراز کرده است</div></div><div class="cd"><b>📚 میانگین دروس</b>${BASE.map(k=>{const a=clsAv(L,k);return `<div class="hb2" style="--c:${rc(a)}"><span>${CN[k]}</span><div class="hbar"><i style="width:${a/20*100}%"></i></div><span class="hv">${fm(a)}</span></div>`}).join('')}</div></div><div class="hint">👆 روی یک رشته بزنید تا جزئیات و فهرست دانش‌آموزان را ببینید</div>`}
+return tiles+chips+`<div class="cd"><b>🎯 تعداد احراز هر رشته</b><div style="margin-top:6px">${bars}</div></div>`+det}
+function dStep(d){const V=vis();let k=V.findIndex(([,i])=>i==dS);k=(k+d+V.length)%V.length;dS=V[k][1];dbU()}
+function dbOne(){const V=vis(),L=V.map(([s])=>s);if(!V.some(([,i])=>i==dS))dS=V[0][1];const s=S.st[dS];
+const sel=`<div class="bar"><select aria-label="دانش‌آموز" onchange="dS=+this.value;dbU()">${V.map(([x,i])=>`<option value="${i}" ${i==dS?'selected':''}>${esc(x.n)}${x.b?' · '+esc(x.b):''}</option>`).join('')}</select><button class="pill" onclick="dStep(-1)">قبلی</button><button class="pill" onclick="dStep(1)">بعدی</button></div>`;
+const g=gpa(s),oks=F.filter(f=>okF(s,f)),rank=F.map(f=>[f,short(s,f)]).sort((a,b)=>a[1]-b[1]);
+const weak=[...BASE].sort((a,b)=>av(s,a)-av(s,b))[0],strong=[...BASE].sort((a,b)=>av(s,b)-av(s,a))[0];
+const tiles=`<div class="tiles">${tile('📈',fm(g),'معدل کل',rc(g))}${tile('✅',fm(oks.length)+' از '+fm(F.length),'رشته احرازشده','#099268')}${tile('💪',`<span style="font-size:16px;color:inherit">${CN[strong]}</span>`,'درس قوی','#3b5bdb')}${tile('🎯',`<span style="font-size:16px;color:inherit">${CN[weak]}</span>`,'نیازمند تلاش بیشتر','#d9480f')}</div>`;
+return sel+tiles+`<div class="dgrid"><div class="cd"><b>🕸️ رادار دروس</b><div class="mu">رنگی: دانش‌آموز · خط‌چین: میانگین ${br?'شعبه':'کلاس'}</div><div class="svgbox">${radar(s,L)}</div></div><div class="cd"><b>📈 روند نمرات</b><div class="chips" style="margin:8px 0">${BASE.map(k=>`<button class="pill ${dC==k?'on':''}" onclick="dC='${k}';dbU()">${CN[k]}</button>`).join('')}</div><div class="svgbox">${trend(s,L,dC)}</div></div></div><h3 class="bh">🎯 رشته‌ها به ترتیب نزدیکی</h3><div class="fg">${rank.map(([f])=>fc2(s,f)).join('')}</div>`}
+function dbInner(){const V=vis();const seg=`<div class="seg"><button class="${dm=='all'?'on':''}" onclick="dm='all';dbU()">📊 نمای کلی</button><button class="${dm=='one'?'on':''}" onclick="dm='one';dbU()">🧑‍🎓 تک دانش‌آموز</button></div>`;
+if(!V.length)return seg+emp('📭','دانش‌آموزی برای نمایش نیست','ابتدا دانش‌آموز اضافه کنید یا شعبه دیگری را انتخاب کنید');
+return seg+(dm=='all'?dbAll():dbOne())}
+const dbU=()=>{const e=$('#dbw');if(e)e.innerHTML=dbInner()};
+const vDb=()=>`<div id="dbw">${dbInner()}</div>`;
+// ---------- ویرایش دستی و ارسال حساب ----------
+const stuLink=()=>location.href.split('#')[0]+'#student';
+const accMsg=s=>`سلام ${s.n} عزیز 🌟\nحساب شما در سامانه هدایت تحصیلی:\nآدرس: ${stuLink()}\nنام کاربری: ${s.u}\nرمز عبور: ${s.pw}\nبعد از ورود می‌توانید وضعیت هدایت تحصیلی خود را ببینید و قرارداد را مطالعه و تأیید کنید.`;
+async function accSend(i){const s=S.st[i];if(!s.u||!s.pw)return msg('ابتدا برای این دانش‌آموز حساب بسازید یا نام کاربری و رمز را وارد کنید');
+const t=accMsg(s);
+try{if(navigator.share){await navigator.share({title:'حساب هدایت تحصیلی',text:t});if(!s.up&&!user&&!MG)msg('توجه: این حساب هنوز در ابر فعال نشده؛ «ارسال حساب‌ها به ابر» را بزنید');return}}catch(e){if(e&&e.name=='AbortError')return}
+try{await navigator.clipboard.writeText(t);msg('پیام حساب کپی شد؛ آن را در پیام‌رسان یا پیامک برای دانش‌آموز بفرستید')}catch(e){prompt('این متن را کپی کنید:',t)}}
+function accEdit(i){const s=S.st[i],d=$('#dg');
+d.innerHTML=`<div class="dgh"><b>🔑 حساب ${esc(s.n)}</b><button class="x" aria-label="بستن" onclick="$('#dg').close()">✕</button></div><div class="dgb"><div class="fm" style="grid-template-columns:1fr"><div><label>نام کاربری (حروف انگلیسی و عدد، ۳ تا ۲۴ نویسه)</label><input id="eu" dir="ltr" value="${esc(s.u||'')}" autocapitalize="off" autocorrect="off" autocomplete="off"></div><div><label>رمز عبور (حداقل ۴ نویسه)</label><input id="ep" dir="ltr" value="${esc(s.pw||'')}" autocomplete="off" onkeydown="if(event.key=='Enter')accSave(${i},false)"></div></div><div class="dge" id="dge"></div><div class="bar" style="margin:6px 0 0"><button class="btn g" onclick="accRand()">🎲 تصادفی</button></div><div class="bar" style="margin:10px 0 0"><button class="btn" onclick="accSave(${i},false)">ذخیره</button><button class="btn" onclick="accSave(${i},true)">ذخیره و ارسال به دانش‌آموز</button></div></div>`;
+d.showModal?d.showModal():d.setAttribute('open','');setTimeout(()=>{const e=$('#eu');e&&e.focus()},50)}
+function accRand(){const u=allU();let x;do{x='s'+rnd(6,'0123456789')}while(u.has(x));$('#eu').value=x;$('#ep').value=rnd(7,RAND)}
+function accSave(i,send){const s=S.st[i],u=$('#eu').value.trim().toLowerCase(),p=$('#ep').value.trim(),e=t=>{$('#dge').textContent=t};
+if(!/^[a-z0-9._-]{3,24}$/.test(u))return e('نام کاربری باید ۳ تا ۲۴ نویسه و فقط شامل حروف انگلیسی، عدد و . _ - باشد');
+if(p.length<4)return e('رمز عبور باید حداقل ۴ نویسه باشد');
+const used=allU();used.delete(s.u);if(used.has(u))return e('این نام کاربری برای دانش‌آموز دیگری استفاده شده است');
+s.u=u;s.pw=p;s.up=false;save();const d=$('#dg');d.close?d.close():d.removeAttribute('open');render();
+if(send)accSend(i);
+if(user||MG)accPush();else msg('ذخیره شد؛ برای فعال‌شدن، در «حساب ابری» وارد شوید و «ارسال حساب‌ها به ابر» را بزنید')}
+document.addEventListener('click',e=>{if(e.target.id=='dg'&&e.target.close)e.target.close()});
+// ---------- پورتال دانش‌آموز (آدرس با #student) ----------
+let SD=null,SU='',SP='',spage='st';
+function stuInit(){document.body.classList.add('stu');document.documentElement.style.setProperty('--a1','#3b5bdb');document.documentElement.style.setProperty('--a2','#7048e8');
+$('#tt').textContent='';try{sb=supabase.createClient(DEF.u,DEF.k,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}})}catch(e){sb=null}stuView()}
+const sErr=e=>{const m=String(e&&e.message||e);return /Could not find the function|schema cache/i.test(m)?'سامانه هنوز راه‌اندازی نشده؛ با مشاور مدرسه تماس بگیرید':fe(m)};
+async function stuLogin(){const u=$('#su').value.trim(),p=$('#sp').value;if(!u||!p)return msg('نام کاربری و رمز عبور را وارد کنید');if(!sb)return msg('اتصال برقرار نیست؛ اینترنت را بررسی کنید');
+try{const d=ck(await sb.rpc('student_login',{p_username:u,p_password:p}));if(d.error)return msg(d.error=='locked'?'به‌دلیل چند بار ورود اشتباه، حساب تا ۱۰ دقیقه قفل شد':'نام کاربری یا رمز عبور اشتباه است');
+SD=d;SU=u;SP=p;spage='st';stuView()}catch(e){msg(sErr(e))}}
+async function stuAck(){if(!$('#ak').checked)return msg('ابتدا گزینه «مطالعه کردم» را تیک بزنید');
+try{const d=ck(await sb.rpc('student_ack',{p_username:SU,p_password:SP}));if(d.error)return msg('ارسال انجام نشد؛ دوباره وارد شوید');SD.ack_at=d.ack_at;stuView();msg('قرارداد ارسال شد')}catch(e){msg(sErr(e))}}
+const stuOut=()=>{SD=null;SU=SP='';stuView()};
+const gpa=s=>BASE.reduce((a,k)=>a+av(s,k),0)/BASE.length;
+const rc=v=>v>=17?'#12a05d':v>=14?'#3b5bdb':v>=10?'#e8890c':'#e03131';
+const ring=(v,mx,lab)=>{const p=Math.max(0,Math.min(1,v/mx)),R=26,L=2*Math.PI*R;return `<div class="rg"><svg viewBox="0 0 64 64" width="66" height="66" role="img" aria-label="${lab} ${fm(v)}"><circle cx="32" cy="32" r="${R}" fill="none" stroke="var(--hd)" stroke-width="7"/><circle cx="32" cy="32" r="${R}" fill="none" stroke="${rc(v)}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(L*p).toFixed(1)} ${L.toFixed(1)}" transform="rotate(-90 32 32)"/><text x="32" y="37" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor">${fm(v)}</text></svg><span>${lab}</span></div>`};
+const fcard=(s,f)=>{const ok=okF(s,f);return `<div class="fc ${ok?'y':'n'}"><div class="fh"><b>${f[1]}</b><span>${ok?'✔ احراز شد':'✘ احراز نشد'}</span></div>${Object.entries(f[2]).map(([k,t])=>{const a=av(s,k);const g=a>=t-1e-9;return `<div class="fr"><span>${CN[k]}</span><span class="mu">حد نصاب ${fm(t)}</span><span class="${g?'okt':'not'}">${fm(a)}</span><div class="pb ${g?'y':'n'}"><i style="width:${Math.max(3,Math.min(100,a/t*100)).toFixed(0)}%"></i></div></div>`}).join('')}</div>`};
+const stuStatus=s=>`<div class="cd"><b>میانگین وزنی دروس شما</b><div class="mu">میانگین وزنی = (هفتم + هشتم + ۳×نهم) ÷ ۵</div><div class="rings">${BASE.map(k=>ring(av(s,k),20,CN[k])).join('')}</div></div>`+BR.map(b=>`<h3 class="bh">شاخه ${b}</h3><div class="fg">${F.filter(f=>f[0]==b).map(f=>fcard(s,f)).join('')}</div>`).join('');
+const ackBox=()=>SD.ack_at?`<div class="cd ok nopr">✔ شما این قرارداد را در تاریخ ${esc(new Date(SD.ack_at).toLocaleDateString('fa-IR'))} مطالعه و ارسال کرده‌اید.</div>`:`<div class="cd nopr"><label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" id="ak" onchange="$('#akb').disabled=!this.checked"> مفاد قرارداد را مطالعه کردم</label><div class="bar" style="margin:8px 0 0"><button class="btn" id="akb" disabled onclick="stuAck()">ارسال</button></div></div>`;
+function stuView(){const m=$('#mn');
+if(!SD){m.innerHTML=`<div class="login"><img src="favicon.svg" alt="" width="88" height="88"><h2>ورود دانش‌آموز</h2><p>نام کاربری و رمز عبوری که مشاور مدرسه به شما داده را وارد کنید</p></div><div class="cd" style="max-width:420px;margin:auto"><div class="fm" style="grid-template-columns:1fr"><div><label>نام کاربری</label><input id="su" dir="ltr" autocomplete="username" autocapitalize="off" autocorrect="off"></div><div><label>رمز عبور</label><input id="sp" type="password" dir="ltr" autocomplete="current-password" onkeydown="if(event.key=='Enter')stuLogin()"></div></div><div class="bar" style="margin:10px 0 0"><button class="btn" onclick="stuLogin()">ورود</button></div></div>`;return}
+const so=SD.scores||{},s={n:SD.name,f:SD.father||'',b:SD.branch||'',g7:so.g7||{},g8:so.g8||{},g9:so.g9||{}},sc=SD.school||{};
+m.innerHTML=`<div class="hero nopr"><i>${esc([...s.n][0]||'👋')}</i><div><b>سلام ${esc(s.n)}</b><p>${esc(sc.n)}${s.b?' · شعبه '+esc(s.b):''} · پایه ${esc(sc.g)}</p></div><div class="hav"><b>${fm(gpa(s))}</b><span>معدل کل</span></div><button class="btn g" onclick="stuOut()">خروج</button></div>
+<div class="bar nopr"><button class="pill ${spage=='st'?'on':''}" onclick="spage='st';stuView()">وضعیت هدایت تحصیلی</button><button class="pill ${spage=='ct'?'on':''}" onclick="spage='ct';stuView()">قرارداد${SD.ack_at?' ✔':''}</button></div>`+(spage=='st'?stuStatus(s):'<div class="bar nopr"><button class="btn g" onclick="try{window.print()}catch(e){}">چاپ قرارداد</button></div>'+ctDoc(s,sc)+ackBox())}
+// ---------- Supabase ----------
+async function cInit(){const c=cfg();if(!c.u||!c.k||!window.supabase){sb=null;user=null;return}
+try{sb=supabase.createClient(c.u,c.k);const {data}=await sb.auth.getSession();user=MGR?null:(data.session?.user||null);
+sb.auth.onAuthStateChange((ev,x)=>{user=MGR?null:(x?.user||null);if(ev=='PASSWORD_RECOVERY'){rec=true;tab='cl';if(!ROLE)ROLE='local';document.body.classList.remove('gate')}if(ROLE&&tab=='cl')render()});
+}catch(e){msg('اتصال به Supabase ناموفق بود')}}
+const ck=r=>{if(r.error)throw r.error;return r.data};
+async function all(t,f){let o=[],i=0;for(;;){let q=sb.from(t).select('*').range(i,i+999);if(f)q=f(q);const d=ck(await q);o=o.concat(d);if(d.length<1000)return o;i+=1000}}
+async function push(quiet){if(MG)return mpush(quiet);try{if(!user)return msg('ابتدا وارد شوید');nb=false;
+if(!D.schools.some(x=>x.st.length))return msg('هیچ دانش‌آموزی در هیچ مدرسه‌ای نیست؛ ارسال انجام نشد تا داده‌های ابر پاک نشود');
+for(const h of D.schools){const nm=h.st.map(s=>s.n);if(new Set(nm).size<nm.length)return msg('نام تکراری در مدرسه «'+(h.sc.n||'بدون نام')+'»')}
+for(const h of D.schools){
+const row={name:h.sc.n||'آموزشگاه',principal:h.sc.m,advisor:h.sc.a,grade:h.sc.g};
+if(h.cid)ck(await sb.from('schools').update(row).eq('id',h.cid));else{h.cid=ck(await sb.from('schools').insert(row).select('id').single()).id;store()}
+if(!h.st.length)continue;const sid=h.cid;
+const rs=h.st.map((s,i)=>({school_id:sid,row_no:i+1,full_name:s.n,father_name:s.f,branch:s.b||''}));let ids;
+try{ids=ck(await sb.from('students').upsert(rs,{onConflict:'school_id,full_name'}).select('id,full_name'))}catch(e){if(!/branch/i.test(e.message||''))throw e;nb=true;ids=ck(await sb.from('students').upsert(rs.map(({branch,...r})=>r),{onConflict:'school_id,full_name'}).select('id,full_name'))}
+const im=Object.fromEntries(ids.map(x=>[x.full_name,x.id]));
+const del=(await all('students',q=>q.eq('school_id',sid))).filter(x=>!im[x.full_name]).map(x=>x.id);
+if(del.length)ck(await sb.from('students').delete().in('id',del));
+const sc=[];h.st.forEach(s=>[7,8,9].forEach(g=>C.forEach(c=>{const v=s['g'+g][c[0]];if(c[0]!='adab'&&v!==''&&v!=null)sc.push({student_id:im[s.n],grade:g,course_code:c[0],score:v})})));
+for(let i=0;i<sc.length;i+=500)ck(await sb.from('scores').upsert(sc.slice(i,i+500),{onConflict:'student_id,grade,course_code'}))}
+synced=true;if(!quiet)msg(nb?'ذخیره شد، اما شعبه‌ها در ابر ذخیره نشدند: فایل supabase-setup.sql را در Supabase اجرا کنید':'داده‌های همه مدارس در ابر ذخیره شد');return true}catch(e){msg('خطا در ارسال: '+(e.message||e))}}
+async function pull(){if(MG)return mpull();try{const sch=await all('schools',q=>q.order('created_at').order('id'));if(!sch.length)return msg('هنوز داده‌ای در ابر نیست');
+const oa={};D.schools.forEach(h=>h.st.forEach(s=>{oa[(h.cid||'')+'|'+s.n]={u:s.u,pw:s.pw,up:s.up,ack:s.ack,b:s.b}}));const oo=x=>oa[x.school_id+'|'+x.full_name]||{};
+const m={},hm={};D.schools=sch.map(x=>hm[x.id]={cid:x.id,sc:{n:x.name,m:x.principal||'',a:x.advisor||'',g:x.grade},st:[]});
+(await all('students',q=>q.order('school_id').order('row_no').order('id'))).forEach(x=>{if(hm[x.school_id])hm[x.school_id].st.push(m[x.id]={n:x.full_name,f:x.father_name||'',b:x.branch!==undefined?(x.branch||''):(oo(x).b||''),u:oo(x).u,pw:oo(x).pw,up:oo(x).up,ack:oo(x).ack,g7:{},g8:{},g9:{}})});
+(await all('scores',q=>q.order('student_id').order('grade').order('course_code'))).forEach(x=>{if(m[x.student_id])m[x.student_id]['g'+x.grade][x.course_code]=+x.score});
+D.i=Math.min(D.i,D.schools.length-1);store();synced=true;render();msg('اطلاعات '+fm(D.schools.length)+' مدرسه از ابر دریافت شد')}catch(e){msg('خطا در دریافت: '+(e.message||e))}}
+function hdr(){const b=brs();if(br&&br!='__'&&!b.includes(br))br='';const nob=S.st.filter(s=>!(s.b||'').trim()).length;
+$('#sbar').innerHTML=`<span class="mu">مدرسه:</span><select aria-label="مدرسه" onchange="D.i=+this.value;cur=0;flt='';q='';br='';store();render()">${D.schools.map((h,i)=>`<option value="${i}" ${i==D.i?'selected':''}>${esc(h.sc.n||'مدرسه بدون نام')} (${fm(h.st.length)} نفر)</option>`).join('')}</select><span class="mu">شعبه:</span><select aria-label="شعبه" onchange="br=this.value;cur=0;render()"><option value="">همه شعبه‌ها (${fm(S.st.length)})</option>${b.map(x=>`<option value="${esc(x)}" ${br==x?'selected':''}>${esc(x)} (${fm(S.st.filter(s=>(s.b||'').trim()==x).length)})</option>`).join('')}${b.length&&nob?`<option value="__" ${br=='__'?'selected':''}>بدون شعبه (${fm(nob)})</option>`:''}</select>${ROLE=='manager'?'':'<button class="pill" onclick="addSch()">+ مدرسه جدید</button><button class="pill" onclick="delSch()">حذف این مدرسه</button>'}`}
+function addSch(){D.schools.push({sc:{n:'مدرسه جدید',m:'',a:'',g:'نهم'},st:[]});D.i=D.schools.length-1;cur=0;flt='';q='';br='';tab='info';store();render()}
+async function delSch(){const h=D.schools[D.i];if(!confirm('مدرسه «'+(h.sc.n||'بدون نام')+'» و همه دانش‌آموزانش حذف شود؟'))return;
+if(h.cid){if(!user)return msg('این مدرسه در ابر ذخیره شده؛ برای حذف ابتدا وارد حساب شوید');try{ck(await sb.from('schools').delete().eq('id',h.cid))}catch(e){return msg('حذف از ابر ناموفق بود: '+(e.message||e))}}
+D.schools.splice(D.i,1);if(!D.schools.length)D.schools.push({sc:{n:'',m:'',a:'',g:'نهم'},st:[]});D.i=0;cur=0;br='';store();render()}
+const cv=i=>$('#'+i).value.trim();
+async function cSave(){try{localStorage.setItem('hdcfg',JSON.stringify({u:cv('cu'),k:cv('ck')}))}catch(e){}await cInit();render();msg(sb?'اتصال برقرار شد':'آدرس یا کلید ناقص است')}
+async function cLogin(up){try{await cL(up)}catch(e){msg(fe(String(e.message||e)))}}
+async function cL(up){if(!sb)return msg('اتصال به ابر برقرار نیست؛ اینترنت را بررسی و صفحه را دوباره باز کنید');const a={email:cv('ce'),password:$('#cp').value};
+const r=await sb.auth.signInWithPassword(a);if(r.error)return msg(fe(r.error.message));
+user=r.data.user;await afterAuth(true)}
+const fe=m=>/fetch|network/i.test(m)?'ارتباط با سرور Supabase برقرار نشد. اینترنت یا فیلترشکن را بررسی کنید و فایل را در مرورگر معمولی (نه پیش‌نمایش داخل چت) باز کنید.':/Invalid login/i.test(m)?'ایمیل یا رمز عبور اشتباه است. اگر رمز را فراموش کرده‌اید «فراموشی رمز» را بزنید.':/not confirmed/i.test(m)?'ایمیل هنوز تأیید نشده؛ لینک ارسال‌شده به ایمیل را باز کنید.':/at least/i.test(m)?'رمز عبور باید حداقل ۶ کاراکتر باشد.':/rate limit/i.test(m)?'تعداد درخواست‌ها زیاد بود؛ چند دقیقه بعد دوباره تلاش کنید.':m;
+async function cForgot(){if(!sb)return msg('اتصال به ابر برقرار نیست');const e=cv('ce');if(!e)return msg('ابتدا ایمیل را بنویسید');const o=/^http/.test(location.protocol)?{redirectTo:location.origin+location.pathname}:{};const r=await sb.auth.resetPasswordForEmail(e,o);msg(r.error?fe(r.error.message):'ایمیل بازیابی رمز ارسال شد')}
+async function cNewPass(){const r=await sb.auth.updateUser({password:$('#cn').value});if(r.error)return msg(fe(r.error.message));rec=false;msg('رمز جدید ذخیره شد');render()}
+const cOut=async()=>{await sb.auth.signOut();user=null;synced=false;ROLE='';ML=null;render()};
+function vCl(){if(MG)return vClM();return `${rec?`<div class="cd"><b>تعیین رمز جدید</b><div class="fm"><div><label>رمز جدید</label><input id="cn" type="password" dir="ltr"></div></div><div class="bar" style="margin-top:8px"><button class="btn" onclick="cNewPass()">ذخیره رمز</button></div></div>`:''}<div class="cd">${user?`<div class="bar"><b>وارد شده: ${esc(user.email)}</b><button class="btn g" onclick="cOut()">خروج از حساب</button></div><div class="bar"><button class="btn" onclick="push()">ارسال همه مدارس به ابر</button><button class="btn g" onclick="if(confirm('داده‌های فعلی با نسخه ابر جایگزین شود؟'))pull()">دریافت همه مدارس از ابر</button><label><input type="checkbox" ${auto?'checked':''} onchange="auto=this.checked"> ذخیره خودکار پس از هر تغییر</label></div><div class="mu">ذخیره خودکار فعال است؛ هر تغییر چند ثانیه بعد خودش در ابر ذخیره می‌شود و نیازی به زدن دکمه نیست.</div>`:`<div class="fm"><div><label>نام کاربری (ایمیل)</label><input id="ce" type="email" dir="ltr"></div><div><label>رمز عبور</label><input id="cp" type="password" dir="ltr"></div></div><div class="bar" style="margin-top:8px"><button class="btn" onclick="cLogin(0)">ورود</button><button class="pill" onclick="cForgot()">فراموشی رمز</button></div>`}</div>`}
+// ---------- ادمین اصلی، مدیران مدرسه و ورود ----------
+const allowed=t=>t=='ad'?ROLE=='admin':ROLE=='manager'?(t=='cl'||MG.tabs.includes(t)):true;
+const TT=()=>T.filter(t=>allowed(t[0]));
+const noFn=m=>/Could not find the function|schema cache|does not exist/i.test(m);
+const gErr=e=>{const m=String(e&&e.message||e);return noFn(m)?'سامانه مدیران هنوز راه‌اندازی نشده؛ با ادمین تماس بگیرید':/unauthorized/i.test(m)?'نشست شما تمام شده؛ دوباره وارد شوید':fe(m)};
+const isAdm=()=>{try{if(localStorage.getItem('hdadm')=='1')return true}catch(e){}return D.schools.some(x=>x.st.length)};
+function showGate(){nav(false);document.body.classList.add('gate');$('#tt').textContent='';
+$('#mn').innerHTML=`<div class="login"><img src="favicon.svg" alt="" width="88" height="88"><h2>${MGR?'ورود مدیر مدرسه':'ورود به سامانه'}</h2><p>${MGR?'نام کاربری و رمزی که ادمین به شما داده را وارد کنید':'ادمین با ایمیل و مدیر مدرسه با نام کاربری وارد می‌شود'}</p></div><div class="cd" style="max-width:420px;margin:auto"><div class="fm" style="grid-template-columns:1fr"><div><label>${MGR?'نام کاربری':'نام کاربری یا ایمیل'}</label><input id="gu" dir="ltr" autocomplete="username" autocapitalize="off" autocorrect="off"></div><div><label>رمز عبور</label><input id="gp" type="password" dir="ltr" autocomplete="current-password" onkeydown="if(event.key=='Enter')gLogin()"></div></div><div class="bar" style="margin:10px 0 0"><button class="btn" onclick="gLogin()">ورود</button>${isAdm()&&!MGR?'<button class="pill" onclick="gLocal()">ادامه بدون ورود (فقط ادمین، روی همین دستگاه)</button>':''}</div></div>`;
+setTimeout(()=>{const e=$('#gu');e&&e.focus()},50)}
+function gLocal(){ROLE='local';document.body.classList.remove('gate');render()}
+async function gLogin(){const u=$('#gu').value.trim(),p=$('#gp').value;if(!u||!p)return msg('نام کاربری و رمز عبور را وارد کنید');
+if(!sb)return msg('اتصال برقرار نیست؛ اینترنت یا فیلترشکن را بررسی کنید و صفحه را دوباره باز کنید');
+if(MGR&&u.includes('@'))return msg('نام کاربری را بدون @ وارد کنید');
+try{if(u.includes('@')){const r=await sb.auth.signInWithPassword({email:u,password:p});if(r.error)return msg(fe(r.error.message));user=r.data.user;await afterAuth(true)}
+else{const d=ck(await sb.rpc('manager_login',{p_username:u,p_password:p}));
+if(d.error)return msg(d.error=='locked'?'به‌دلیل چند بار ورود اشتباه، حساب تا ۱۰ دقیقه قفل شد':d.error=='disabled'?'این حساب غیرفعال شده است؛ با ادمین تماس بگیرید':'نام کاربری یا رمز عبور اشتباه است');
+await mStart(d)}}catch(e){msg(gErr(e))}}
+const tmo=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),ms))]);
+function showLoad(){nav(false);document.body.classList.add('gate');$('#tt').textContent='';$('#mn').innerHTML='<div class="login"><img src="favicon.svg" alt="" width="88" height="88"><h2>در حال بارگذاری…</h2><p>اگر این صفحه باز نشد، اینترنت یا فیلترشکن را بررسی کنید</p></div>'}
+async function afterAuth(fresh){ROLE='owner';ADOK=true;ML=null;
+try{const r=await tmo(sb.rpc('is_admin'),8000);if(r.error)throw r.error;ROLE=r.data?'admin':'owner'}catch(e){if(noFn(String(e&&e.message||e))){ROLE='admin';ADOK=false}}
+if(ROLE=='admin'||ROLE=='owner'){try{localStorage.setItem('hdadm','1')}catch(e){}}
+document.body.classList.remove('gate');
+try{const c=await tmo(sb.from('students').select('id',{count:'exact',head:true}),8000),n=c.error?-1:c.count,has=D.schools.some(x=>x.st.length);
+if(n===0){synced=true;if(has)await tmo(push(true),30000)}
+else if(n>0&&!has)await tmo(pull(),15000);
+else if(n>0)synced=true;
+if(synced&&fresh)msg('ذخیره خودکار در ابر فعال است')}catch(e){}
+render()}
+async function boot(){showLoad();
+try{await tmo(cInit(),7000)}catch(e){}
+try{
+if(user)return await afterAuth(false);
+let t='';try{t=sessionStorage.getItem('hdmt')||''}catch(e){}
+if(t&&sb){try{const d=ck(await tmo(sb.rpc('manager_pull',{p_token:t}),10000));return await mStart({token:t,name:d.name,tabs:d.tabs},d)}catch(e){try{sessionStorage.removeItem('hdmt')}catch(x){}}}
+}catch(e){}
+ROLE='';showGate();if(!sb)msg(isAdm()&&!MGR?'اتصال برقرار نیست؛ می‌توانید بدون ورود و فقط روی همین دستگاه ادامه دهید':'اتصال برقرار نیست؛ اینترنت یا فیلترشکن را بررسی کنید')}
+function lockInfo(){const m=$('#mn');m.querySelectorAll('input,select').forEach(e=>{e.disabled=true});m.querySelectorAll('button,label.btn').forEach(e=>e.style.display='none');
+m.insertAdjacentHTML('afterbegin','<div class="cd nopr">🔒 مشخصات آموزشگاه و دانش‌آموزان را ادمین ثبت کرده است و فقط قابل مشاهده است.</div>')}
+// --- مدیر مدرسه ---
+function applyPull(pl){const m={};
+D={schools:(pl.schools||[]).map(x=>({cid:x.id,sc:{n:x.n||'',m:x.m||'',a:x.a||'',g:x.g||'نهم'},st:(x.students||[]).map(t=>m[t.id]={id:t.id,n:t.n,f:t.f||'',b:t.b||'',g7:{},g8:{},g9:{}})})),i:0};
+if(!D.schools.length)D.schools=[{sc:{n:'',m:'',a:'',g:'نهم'},st:[]}];
+(pl.scores||[]).forEach(x=>{if(m[x.s])m[x.s]['g'+x.g][x.c]=+x.v})}
+async function mStart(d,pl){MG={token:d.token,name:d.name||d.username||'',tabs:d.tabs||[]};ROLE='manager';ML=null;synced=false;
+try{sessionStorage.setItem('hdmt',d.token)}catch(e){}
+try{pl=pl||ck(await sb.rpc('manager_pull',{p_token:d.token}))}catch(e){MG=null;ROLE='';showGate();return msg(gErr(e))}
+document.body.classList.remove('gate');applyPull(pl);MG.tabs=pl.tabs||MG.tabs;synced=true;br='';cur=0;flt='';q='';tab=TT()[0][0];render();
+if(!(pl.schools||[]).length)msg('هنوز مدرسه‌ای به شما واگذار نشده است؛ با ادمین تماس بگیرید')}
+async function mpull(quiet){try{const pl=ck(await sb.rpc('manager_pull',{p_token:MG.token}));applyPull(pl);MG.tabs=pl.tabs||MG.tabs;MG.name=pl.name||MG.name;synced=true;if(!allowed(tab))tab=TT()[0][0];render();if(!quiet)msg('اطلاعات مدرسه‌های شما از ابر دریافت شد')}catch(e){mErr(e)}}
+async function mpush(quiet){try{const has=k=>MG.tabs.includes(k);
+for(const h of D.schools){if(!h.cid)continue;
+if(has('sc')){const sc=[];h.st.forEach(s=>{if(!s.id)return;[7,8,9].forEach(g=>C.forEach(c=>{const v=s['g'+g][c[0]];if(c[0]!='adab'&&v!==''&&v!=null)sc.push({s:s.id,g,c:c[0],v})}))});
+for(let i=0;i<sc.length;i+=500)ck(await sb.rpc('manager_save_scores',{p_token:MG.token,p:sc.slice(i,i+500)}))}}
+synced=true;if(!quiet)msg('در ابر ذخیره شد');return true}catch(e){mErr(e)}}
+function mErr(e){const m=String(e&&e.message||e);if(/unauthorized/i.test(m))return mLogout(true);msg(/forbidden/i.test(m)?'این کار برای شما مجاز نیست':gErr(e))}
+async function mLogout(exp){try{if(MG&&sb)await sb.rpc('manager_logout',{p_token:MG.token})}catch(e){}
+try{sessionStorage.removeItem('hdmt')}catch(e){}
+MG=null;ROLE='';synced=false;D={schools:[{sc:{n:'',m:'',a:'',g:'نهم'},st:[]}],i:0};br='';cur=0;flt='';q='';tab='info';showGate();if(exp)msg('نشست شما تمام شد؛ دوباره وارد شوید')}
+const vClM=()=>`<div class="cd"><div class="bar"><b>وارد شده: ${esc(MG.name||'مدیر مدرسه')}</b><span class="tag ok">مدیر مدرسه</span><button class="btn g" onclick="mLogout()">خروج از حساب</button></div><div class="bar"><button class="btn" onclick="push()">ارسال به ابر</button><button class="btn g" onclick="if(confirm('داده‌های فعلی با نسخه ابر جایگزین شود؟'))pull()">دریافت از ابر</button><label><input type="checkbox" ${auto?'checked':''} onchange="auto=this.checked"> ذخیره خودکار پس از هر تغییر</label></div><div class="chips"><span class="mu">بخش‌های مجاز شما:</span>${MG.tabs.filter(k=>TI[k]).map(k=>`<span class="chip">${TI[k]} ${T.find(t=>t[0]==k)[1]}</span>`).join('')||'<span class="mu">هنوز بخشی به شما داده نشده است</span>'}</div></div>`;
+// --- ادمین اصلی ---
+const MPW=()=>{try{return JSON.parse(localStorage.getItem('hdm')||'{}')}catch(e){return{}}};
+function setMPW(u,p,old){try{const o=MPW(),keep=p||(old&&o[old])||'';if(old&&old!=u)delete o[old];if(keep)o[u]=keep;localStorage.setItem('hdm',JSON.stringify(o))}catch(e){}}
+const adErr=e=>{const m=String(e&&e.message||e);return /bad_username/.test(m)?'نام کاربری باید ۳ تا ۲۴ نویسه و فقط شامل حروف انگلیسی، عدد و . _ - باشد':/short_password/.test(m)?'رمز عبور باید حداقل ۶ نویسه باشد':/username_taken/.test(m)?'این نام کاربری قبلاً استفاده شده است':/bad_school/.test(m)?'یکی از مدرسه‌های انتخاب‌شده متعلق به شما نیست یا هنوز در ابر ذخیره نشده':/not_found/.test(m)?'این مدیر پیدا نشد؛ فهرست را به‌روزرسانی کنید':/forbidden/.test(m)?'فقط ادمین اصلی می‌تواند مدیران را مدیریت کند':noFn(m)?'ابتدا فایل supabase-admin-setup.sql را در Supabase اجرا کنید':fe(m)};
+async function adLoad(){if(!sb||!user){ML=[];return}
+try{ML=ck(await sb.rpc('admin_list_managers'));ADOK=true}catch(e){ML=[];if(noFn(String(e&&e.message||e)))ADOK=false;else msg(adErr(e))}
+if(tab=='ad')render()}
+function vAd(){
+if(!user)return emp('🔒','ابتدا وارد حساب ابری شوید','مدیریت مدیران مدرسه فقط با حساب ادمین ممکن است');
+if(!ADOK)return `<div class="cd"><b>راه‌اندازی سامانه مدیران</b><p>فایل <b dir="ltr">supabase-admin-setup.sql</b> را یک‌بار در Supabase ← SQL Editor اجرا کنید، سپس «بررسی دوباره» را بزنید.</p><div class="bar"><button class="btn" onclick="ML=null;ADOK=true;render()">بررسی دوباره</button></div></div>`;
+if(ML===null)return emp('⏳','در حال دریافت…','');
+const pw=MPW(),sn=id=>{const h=D.schools.find(x=>x.cid==id);return h?(h.sc.n||'مدرسه بدون نام'):'مدرسه ناشناس'},tn=k=>(T.find(t=>t[0]==k)||[0,k])[1],link=location.href.split('#')[0];
+return `<div class="cd nopr"><b>ادمین اصلی</b><div class="mu" style="margin-top:4px">برای هر مدیر مدرسه نام کاربری و رمز بسازید و مشخص کنید به کدام مدرسه‌ها و کدام بخش‌ها دسترسی دارد. لینک مخصوص ورود مدیران: <span dir="ltr">${esc(link+'#manager')}</span> — مدیر با این لینک فقط نام کاربری و رمز خودش را وارد می‌کند. مدرسه‌هایی که هنوز در ابر ذخیره نشده‌اند در فهرست انتخاب نمی‌آیند؛ ابتدا «ارسال همه مدارس به ابر» را در تب «حساب ابری» بزنید.</div><div class="bar" style="margin-top:8px"><button class="btn" onclick="adEdit('')">+ مدیر جدید</button><button class="btn g" onclick="adCopyLink()">کپی لینک مدیران</button><button class="btn g" onclick="ML=null;render()">به‌روزرسانی</button></div></div>
+<div class="cd"><div class="sc"><table><tr><th>نام مدیر</th><th>نام کاربری</th><th>رمز عبور</th><th>مدرسه‌ها</th><th>بخش‌های مجاز</th><th>وضعیت</th><th>آخرین ورود</th><th></th></tr>${ML.map(m=>`<tr><td class="l">${esc(m.full_name||'—')}</td><td dir="ltr">${esc(m.username)}</td><td dir="ltr">${esc(pw[m.username]||'—')}</td><td class="l">${(m.schools||[]).map(i=>`<span class="tag ok">${esc(sn(i))}</span>`).join('')||'<span class="mu">—</span>'}</td><td class="l">${(m.tabs||[]).map(k=>`<span class="chip">${esc(tn(k))}</span>`).join('')||'<span class="mu">—</span>'}</td><td>${m.active?'<span class="tag ok">فعال</span>':'<span class="tag no">غیرفعال</span>'}</td><td>${m.last_login?esc(new Date(m.last_login).toLocaleDateString('fa-IR')):'<span class="mu">—</span>'}</td><td><button class="pill" onclick="adEdit('${esc(m.id)}')">✎ ویرایش</button> <button class="pill" onclick="adSend('${esc(m.id)}')">📤 ارسال</button> <button class="pill" onclick="adDel('${esc(m.id)}')">حذف</button></td></tr>`).join('')||'<tr><td colspan="8">هنوز مدیری ساخته نشده است.</td></tr>'}</table></div></div>`}
+function adEdit(id){const m=id?ML.find(x=>x.id==id):null,d=$('#dg'),all=T.filter(t=>t[0]!='ad'&&t[0]!='cl'),sc=D.schools.filter(h=>h.cid),have=new Set(m?m.tabs:[]),hs=new Set(m?m.schools:[]);
+const lb=(c,x)=>`<label style="display:flex;gap:8px;align-items:center;margin:4px 0;font-size:14px;color:var(--tx)">${c} ${x}</label>`;
+d.innerHTML=`<div class="dgh"><b>👤 ${m?'ویرایش مدیر':'مدیر جدید'}</b><button class="x" aria-label="بستن" onclick="$('#dg').close()">✕</button></div><div class="dgb" style="max-height:78vh;overflow:auto"><div class="fm" style="grid-template-columns:1fr"><div><label>نام مدیر</label><input id="en2" value="${esc(m?m.full_name:'')}"></div><div><label>نام کاربری (حروف انگلیسی و عدد، ۳ تا ۲۴ نویسه)</label><input id="eu2" dir="ltr" value="${esc(m?m.username:'')}" autocapitalize="off" autocorrect="off" autocomplete="off"></div><div><label>رمز عبور ${m?'(خالی بگذارید تا تغییر نکند)':'(حداقل ۶ نویسه)'}</label><input id="ep2" dir="ltr" autocomplete="new-password"></div></div><div class="bar" style="margin:6px 0 0"><button class="btn g" onclick="$('#ep2').value=rnd(8,RAND)">🎲 رمز تصادفی</button></div>
+<div class="bh2">مدرسه‌های مجاز</div>${sc.map(h=>lb(`<input type="checkbox" class="ed-s" data-id="${esc(h.cid)}" ${hs.has(h.cid)?'checked':''}>`,esc(h.sc.n||'مدرسه بدون نام'))).join('')||'<div class="mu">مدرسه‌ای در ابر ذخیره نشده است.</div>'}
+<div class="bh2">بخش‌های مجاز</div>${all.map(t=>lb(`<input type="checkbox" class="ed-t" value="${t[0]}" ${have.has(t[0])?'checked':''}>`,TI[t[0]]+' '+esc(t[1])+(t[0]=='info'?' (برای مدیر فقط مشاهده)':''))).join('')}
+${lb(`<input type="checkbox" id="ea2" ${!m||m.active?'checked':''}>`,'حساب فعال باشد')}<div class="dge" id="dge"></div><div class="bar" style="margin:6px 0 0"><button class="btn" onclick="adSave('${esc(id)}')">ذخیره</button></div></div>`;
+d.showModal?d.showModal():d.setAttribute('open','');setTimeout(()=>{const e=$(m?'#en2':'#eu2');e&&e.focus()},50)}
+async function adSave(id){const m=id?ML.find(x=>x.id==id):null,u=$('#eu2').value.trim().toLowerCase(),p=$('#ep2').value.trim(),n=$('#en2').value.trim(),er=t=>{$('#dge').textContent=t};
+if(!/^[a-z0-9._-]{3,24}$/.test(u))return er('نام کاربری باید ۳ تا ۲۴ نویسه و فقط شامل حروف انگلیسی، عدد و . _ - باشد');
+if((!m||p)&&p.length<6)return er('رمز عبور باید حداقل ۶ نویسه باشد');
+const tabs=[...document.querySelectorAll('.ed-t:checked')].map(x=>x.value),keep=(m?m.schools:[]).filter(i=>!D.schools.some(h=>h.cid==i)),sch=[...keep,...[...document.querySelectorAll('.ed-s:checked')].map(x=>x.dataset.id)];
+try{ck(await sb.rpc('admin_save_manager',{p:{id:id||null,username:u,full_name:n,password:p||null,tabs,school_ids:sch,active:$('#ea2').checked}}));
+setMPW(u,p,m&&m.username);const d=$('#dg');d.close?d.close():d.removeAttribute('open');ML=null;render();msg(p&&!id?'مدیر ساخته شد؛ با «ارسال» نام کاربری و رمز را به او بدهید':'ذخیره شد')}catch(e){er(adErr(e))}}
+async function adDel(id){const m=ML.find(x=>x.id==id);if(!m||!confirm('حساب «'+(m.full_name||m.username)+'» حذف شود؟ این مدیر دیگر نمی‌تواند وارد شود.'))return;
+try{ck(await sb.rpc('admin_delete_manager',{p_id:id}));try{const o=MPW();delete o[m.username];localStorage.setItem('hdm',JSON.stringify(o))}catch(e){}ML=null;render();msg('حذف شد')}catch(e){msg(adErr(e))}}
+async function adCopyLink(){const l=location.href.split('#')[0]+'#manager';try{await navigator.clipboard.writeText(l);msg('لینک ورود مدیران کپی شد')}catch(e){prompt('این لینک را کپی کنید:',l)}}
+async function adSend(id){const m=ML.find(x=>x.id==id),p=m&&MPW()[m.username];if(!m)return;
+if(!p)return msg('رمز این مدیر روی این دستگاه نیست؛ از «ویرایش» یک رمز جدید تعیین کنید و دوباره ارسال کنید');
+const t=`سلام ${m.full_name||''} عزیز 🌟\nحساب شما در سامانه هدایت تحصیلی:\nلینک ورود: ${location.href.split('#')[0]}#manager\nنام کاربری: ${m.username}\nرمز عبور: ${p}`;
+try{if(navigator.share){await navigator.share({title:'حساب مدیر مدرسه',text:t});return}}catch(e){if(e&&e.name=='AbortError')return}
+try{await navigator.clipboard.writeText(t);msg('پیام حساب کپی شد؛ آن را برای مدیر بفرستید')}catch(e){prompt('این متن را کپی کنید:',t)}}
+// ---------- ورود نمرات از PDF ----------
+const PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+let pdfLib=null,PD=null;
+async function pdfLoad(){if(pdfLib)return pdfLib;
+if(!window.pdfjsLib)await new Promise((ok,no)=>{const e=document.createElement('script');e.src=PDFJS+'pdf.min.js';e.onload=ok;e.onerror=()=>no(new Error('load'));document.head.appendChild(e)});
+const L=window.pdfjsLib;
+try{const r=await fetch(PDFJS+'pdf.worker.min.js');L.GlobalWorkerOptions.workerSrc=URL.createObjectURL(new Blob([await r.text()],{type:'text/javascript'}))}catch(e){L.GlobalWorkerOptions.workerSrc=PDFJS+'pdf.worker.min.js'}
+return pdfLib=L}
+const dg=t=>String(t).replace(/[۰-۹]/g,c=>c.charCodeAt(0)-1776).replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632).replace(/[٫,]/g,'.').replace(/(\d)\/(\d)/g,'$1.$2').trim();
+const isNum=t=>/^\d+(\.\d+)?$/.test(dg(t));
+const nk=t=>String(t).replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/ة/g,'ه').replace(/[\u064b-\u065f\u0640\u200c\u200e\u200f\s]/g,'');
+const nkr=t=>[...nk(t)].reverse().join('');
+const KW=[['riazi',['ریاضی']],['oloom',['علوم']],['ghera',['قرائت','قرایت']],['imla',['املا','املاء']],['insha',['انشا','انشاء']],['adab',['ادبیات']],['arabi',['عربی']],['motale',['مطالعات','اجتماعی']],['maaref',['معارف','دینی','اسلامی']],['kar',['کار','فناوری']],['honar',['هنر','فرهنگ']]];
+function pdfLines(items){const its=items.filter(i=>i.str&&i.str.trim()).map(i=>({str:i.str,x:i.transform[4],y:i.transform[5],w:i.width||0,h:Math.abs(i.transform[3])||i.height||10,dir:i.dir}));
+its.sort((a,b)=>b.y-a.y);const lines=[];
+its.forEach(it=>{const L=lines.find(l=>Math.abs(l.y-it.y)<=Math.max(2,.55*Math.min(l.h,it.h)));if(L)L.items.push(it);else lines.push({y:it.y,h:it.h,items:[it]})});
+lines.forEach(L=>{const cs=[];L.items.forEach(it=>{const t=it.str.trim(),ps=t.split(/\s+/),nn=ps.filter(isNum).length;
+if(ps.length>1&&nn>0){let pos=0;ps.forEach(p=>{const i=t.indexOf(p,pos);pos=i+p.length;const f=it.dir=='rtl'?1-(i+p.length)/t.length:i/t.length,x0=it.x+f*it.w,w=(p.length/t.length)*it.w;cs.push({s:p,x:x0,c:x0+w/2,num:isNum(p)})})}
+else cs.push({s:t,x:it.x,c:it.x+it.w/2,num:isNum(t)})});
+cs.sort((a,b)=>b.c-a.c);L.cells=cs});
+return lines}
+function pdfParse(pages){const rows=[],heads=[];
+pages.forEach(lines=>lines.forEach(L=>{const cs=L.cells;if(!cs.length)return;
+const f=cs.findIndex(c=>!c.num);if(f<0)return;
+let j=f;const tx=[];while(j<cs.length&&!cs[j].num){tx.push(cs[j]);j++}
+const ns=cs.slice(j).filter(c=>c.num),joined=tx.map(c=>c.s).join(' ');
+const ok=ns.length&&/[\u0600-\u06ff]/.test(joined)&&!/میانگین|مجموع|جمع کل|تعداد/.test(joined)&&ns.filter(c=>{const v=+dg(c.s);return v>=0&&v<=20}).length*2>=ns.length;
+if(ok)rows.push({tx:tx.map(c=>c.s),ns});else cs.forEach(c=>{if(!c.num)heads.push(c)})}));
+const cen=rows.flatMap(r=>r.ns.map(c=>c.c)).sort((a,b)=>a-b),cl=[];
+cen.forEach(c=>{const l=cl[cl.length-1];if(l&&c-l.max<=12){l.max=c;l.sum+=c;l.n++}else cl.push({max:c,sum:c,n:1})});
+const cols=cl.map(l=>l.sum/l.n).sort((a,b)=>b-a);
+rows.forEach(r=>{r.v=cols.map(()=>null);r.ns.forEach(c=>{let b=0,bd=1e9;cols.forEach((m,i)=>{const d=Math.abs(m-c.c);if(d<bd){bd=d;b=i}});if(r.v[b]==null)r.v[b]=+dg(c.s)})});
+const map=cols.map(()=>'');
+if(cols.length){const gap=cols.length>1?Math.abs(cols[0]-cols[cols.length-1])/(cols.length-1):60;
+heads.forEach(h=>{const t=nk(h.s);const e=KW.find(([c,ws])=>ws.some(w=>t.includes(nk(w))));if(!e)return;
+let b=0,bd=1e9;cols.forEach((m,i)=>{const d=Math.abs(m-h.c);if(d<bd){bd=d;b=i}});if(bd<=gap*.6&&!map[b])map[b]=e[0]});
+if(!map.some(Boolean)){const seq=cols.length==11?C.map(c=>c[0]):cols.length==10?C.map(c=>c[0]).filter(c=>c!='adab'):null;if(seq)seq.forEach((c,i)=>{map[i]=c})}}
+let fin=-1,course='';
+if(cols.length){const gap=cols.length>1?Math.abs(cols[0]-cols[cols.length-1])/(cols.length-1):60,P1=nk('نمره پایانی');
+let cand=heads.filter(h=>nk(h.s).includes(nk('پایان')));const ph=cand.filter(h=>nk(h.s).includes(P1));
+if(ph.length)cand=ph;else cand.sort((x,y)=>x.c-y.c);
+for(const h of cand){let b=-1,bd=1e9;cols.forEach((m,i)=>{const d=Math.abs(m-h.c);if(d<bd){bd=d;b=i}});if(b>=0&&bd<=gap*.9){fin=b;break}}}
+const CK=[['riazi',['ریاضی']],['oloom',['علوم']],['ghera',['قرائت','قرایت']],['imla',['املا']],['insha',['انشا']],['arabi',['عربی']],['motale',['مطالعات']],['maaref',['معارف','پیام های آسمان','پیامهای آسمان','پیام‌های آسمان','تعلیمات دینی','دین و زندگی']],['kar',['کار و فناوری','کار و فن']],['honar',['هنر']]];
+for(const h of heads){const t=nk(h.s),e=CK.find(([c,ws])=>ws.some(w=>t.includes(nk(w))));if(e){course=e[0];break}}
+const hn=heads.map(h=>nk(h.s)),term=hn.some(t=>t.includes(nk('نوبت دوم')))?2:hn.some(t=>t.includes(nk('نوبت اول')))?1:0;
+return{rows,cols:cols.length,map,auto:map.slice(),fin,course,term}}
+const nz=x=>String(x).replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/ة/g,'ه').trim();
+const pdfName=(r,o)=>{const t=r.tx.map(nz);return o=='join'?{n:t.join(' ').trim(),f:''}:o=='ln'?{n:t.slice(0,2).join(' ').trim(),f:(t[2]||'').trim()}:{n:(t[0]||'').trim(),f:t.slice(1).join(' ').trim()}};
+function pdfFind(idx,n){return idx.get(nk(n))||idx.get(nkr(n))}
+function pdfIdx(){const m=new Map();S.st.forEach(s=>m.set(nk(s.n),s));return m}
+function pdfAuto(rows){const mx=Math.max(...rows.map(r=>r.tx.length)),idx=pdfIdx();if(mx<=1)return'join';
+let best=mx>=3?'ln':'nf',bs=-1;['nf','ln','join'].forEach(o=>{const n=rows.filter(r=>pdfFind(idx,pdfName(r,o).n)).length;if(n>bs){bs=n;best=o}});
+if(bs<=0)best=mx>=3?'ln':'nf';return best}
+async function impPdf(file,mode){if(!file)return;
+try{msg('در حال خواندن PDF…');const L=await pdfLoad();const doc=await L.getDocument({data:await file.arrayBuffer()}).promise;
+const pages=[];let cnt=0;for(let i=1;i<=doc.numPages;i++){const pg=await doc.getPage(i),tc=await pg.getTextContent();cnt+=tc.items.length;pages.push(pdfLines(tc.items))}
+if(!cnt)return msg('این PDF متن قابل‌خواندن ندارد (احتمالاً اسکن عکس است)؛ فایل PDF اصلیِ خروجی نرم‌افزار را بدهید');
+const P=pdfParse(pages);if(!P.rows.length||!P.cols)return msg('جدول نمرات در این PDF شناسایی نشد');
+PD={...P,g:gr,opt:pdfAuto(P.rows),col:-1,course:'',fixed:false};if(P.fin>=0){PD.col=P.fin;PD.course=P.course;PD.fixed=!!P.course;PD.map=P.auto.map((_,i)=>i==P.fin?PD.course:'')}else if(P.cols<=5){PD.col=0;PD.course=P.auto[0]||P.auto.find(Boolean)||'';PD.map=P.auto.map((_,i)=>i==0?PD.course:'')}pdfView()}
+catch(e){msg(/load/.test(String(e&&e.message))?'بارگذاری ابزار خواندن PDF ممکن نشد؛ اینترنت یا فیلترشکن را بررسی کنید':'خواندن PDF ممکن نشد؛ فایل خراب یا رمزدار است')}}
+function pdfCol(v){const P=PD;P.col=+v;if(P.col>=0){const a=P.auto[P.col];if(a&&!P.fixed)P.course=a;P.map=P.auto.map((_,i)=>i==P.col?(P.course||''):'')}else P.map=P.auto.slice();pdfView()}
+function pdfView(){const d=$('#dg'),P=PD,idx=pdfIdx(),pv=P.rows.slice(0,8);
+const co='<option value="">— نادیده —</option>'+C.filter(c=>c[0]!='adab').map(c=>`<option value="${c[0]}">${esc(c[1])}</option>`).join('');
+const hit=P.rows.filter(r=>pdfFind(idx,pdfName(r,P.opt).n)).length;
+d.style.width='min(96vw,760px)';d.addEventListener('close',()=>{d.style.width=''},{once:true});
+d.innerHTML=`<div class="dgh"><b>📄 ورود نمرات از PDF</b><button class="x" aria-label="بستن" onclick="$('#dg').close()">✕</button></div><div class="dgb" style="max-height:80vh;overflow:auto"><div class="mu">${fm(P.rows.length)} دانش‌آموز و ${fm(P.cols)} ستون نمره پیدا شد. ستون‌ها از راست به چپ شماره‌گذاری شده‌اند. ${P.term==1?'<b style="color:#c92a2a">⚠ این برگه «نوبت اول» است؛ فقط برگه‌ی نوبت دوم را وارد کنید.</b> ':''}${P.fin>=0?'ستون «نمره پایانی» '+(P.term==2?'نوبت دوم ':'')+(P.fixed?'و درس بالای صفحه ':'')+'خودکار پیدا شد. ':''}ستونی را که می‌خواهید وارد شود انتخاب کنید؛ بقیه ستون‌ها وارد نمی‌شوند.</div>
+<div class="fm" style="grid-template-columns:1fr 1fr"><div><label>کدام ستون وارد شود؟</label><select onchange="pdfCol(this.value)">${P.map.map((_,i)=>`<option value="${i}" ${P.col==i?'selected':''}>ستون ${fm(i+1)}${P.rows[0]&&P.rows[0].v[i]!=null?' (مثلاً '+fm(P.rows[0].v[i])+')':''}${P.auto[i]?' · '+esc(CN[P.auto[i]]):''}</option>`).join('')}<option value="-1" ${P.col<0?'selected':''}>همه ستون‌ها طبق عنوان درس‌ها</option></select></div><div><label>به کدام درس وارد شود؟</label><select ${P.col<0?'disabled':''} onchange="PD.course=this.value;pdfCol(PD.col)"><option value="">— انتخاب کنید —</option>${C.filter(c=>c[0]!='adab').map(c=>`<option value="${c[0]}" ${P.course==c[0]?'selected':''}>${esc(c[1])}</option>`).join('')}</select></div></div>
+<div class="fm" style="grid-template-columns:1fr 1fr"><div><label>پایه</label><select onchange="PD.g=+this.value">${[7,8,9].map(g=>`<option value="${g}" ${g==P.g?'selected':''}>${GN[g]}</option>`).join('')}</select></div><div><label>ستون‌های نام در PDF</label><select onchange="PD.opt=this.value;pdfView()"><option value="join" ${P.opt=='join'?'selected':''}>همه = نام و نام خانوادگی</option><option value="nf" ${P.opt=='nf'?'selected':''}>نام و نام خانوادگی، سپس نام پدر</option><option value="ln" ${P.opt=='ln'?'selected':''}>نام، نام خانوادگی، (نام پدر)</option></select></div></div>
+<div class="mu" style="margin:6px 0">${fm(hit)} نفر از ${fm(P.rows.length)} نفر با دانش‌آموزان فعلی مدرسه یکی شد${ROLE=='manager'?'؛ بقیه نادیده گرفته می‌شوند':'؛ بقیه به‌عنوان دانش‌آموز جدید اضافه می‌شوند'}.</div>
+<div class="sc"><table><tr><th>نام</th>${P.map.map((m,i)=>`<th><select onchange="PD.map[${i}]=this.value">${co.replace('value="'+m+'"','value="'+m+'" selected')}</select></th>`).join('')}</tr>${pv.map(r=>`<tr><td class="l">${esc(pdfName(r,P.opt).n)}</td>${r.v.map((v,i)=>`<td style="${P.map[i]?'font-weight:700':'opacity:.3'}">${v==null?'—':fm(v)}</td>`).join('')}</tr>`).join('')}</table></div>
+<div class="bar" style="margin:8px 0 0"><button class="btn" onclick="pdfApply()">ورود نمرات به برنامه</button></div></div>`;
+d.showModal?d.showModal():d.setAttribute('open','')}
+function pdfApply(){const P=PD,idx=pdfIdx(),g='g'+P.g;let upd=0,add=0,bad=0;const miss=[];
+if(!P.map.some(Boolean))return msg('درس مقصد را انتخاب کنید');
+if(P.term==1&&!confirm('این برگه «نوبت اول» است. مطمئنید نمره‌های آن وارد شود؟'))return;
+P.rows.forEach(r=>{const {n,f}=pdfName(r,P.opt);if(!n)return;let s=pdfFind(idx,n);
+if(!s){if(ROLE=='manager'){miss.push(n);return}s={n,f,b:'',g7:{},g8:{},g9:{}};S.st.push(s);idx.set(nk(n),s);add++}
+let any=false;P.map.forEach((code,i)=>{if(!code)return;const v=r.v[i];if(v==null)return;if(v<0||v>20){bad++;return}s[g][code]=v;any=true});if(any)upd++});
+const d=$('#dg');d.close?d.close():d.removeAttribute('open');
+save();render();msg('نمرات '+GN[P.g]+' برای '+fm(upd)+' نفر وارد شد'+(add?' ('+fm(add)+' دانش‌آموز جدید)':'')+(miss.length?' · '+fm(miss.length)+' نفر پیدا نشد':'')+(bad?' · '+fm(bad)+' نمره خارج از ۰ تا ۲۰ نادیده ماند':''))}
+addEventListener('pagehide',()=>{if(tm&&(user||MG)&&synced&&auto){clearTimeout(tm);tm=0;push(true)}});
+addEventListener('hashchange',()=>location.reload());
+if(STU)stuInit();else boot();
+</script>
+</body>
+</html>
