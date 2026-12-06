@@ -567,35 +567,40 @@ function pdfLines(items){const its=items.filter(i=>i.str&&i.str.trim()).map(i=>(
 its.sort((a,b)=>b.y-a.y);const lines=[];
 its.forEach(it=>{const L=lines.find(l=>Math.abs(l.y-it.y)<=Math.max(2,.55*Math.min(l.h,it.h)));if(L)L.items.push(it);else lines.push({y:it.y,h:it.h,items:[it]})});
 lines.forEach(L=>{const cs=[];L.items.forEach(it=>{const t=it.str.trim(),ps=t.split(/\s+/),nn=ps.filter(isNum).length;
-if(ps.length>1&&nn>0){let pos=0;ps.forEach(p=>{const i=t.indexOf(p,pos);pos=i+p.length;const f=it.dir=='rtl'?1-(i+p.length)/t.length:i/t.length,x0=it.x+f*it.w,w=(p.length/t.length)*it.w;cs.push({s:p,x:x0,c:x0+w/2,num:isNum(p)})})}
-else cs.push({s:t,x:it.x,c:it.x+it.w/2,num:isNum(t)})});
+if(ps.length>1&&nn>0){let pos=0;ps.forEach(p=>{const i=t.indexOf(p,pos);pos=i+p.length;const f=it.dir=='rtl'?1-(i+p.length)/t.length:i/t.length,x0=it.x+f*it.w,w=(p.length/t.length)*it.w;cs.push({s:p,x:x0,c:x0+w/2,w,y:L.y,num:isNum(p)})})}
+else cs.push({s:t,x:it.x,c:it.x+it.w/2,w:it.w,y:L.y,num:isNum(t)})});
 cs.sort((a,b)=>b.c-a.c);L.cells=cs});
 return lines}
 function pdfParse(pages){const rows=[],heads=[];
-pages.forEach(lines=>lines.forEach(L=>{const cs=L.cells;if(!cs.length)return;
+pages.forEach((lines,pi)=>lines.forEach(L=>{const cs=L.cells;if(!cs.length)return;
 const f=cs.findIndex(c=>!c.num);if(f<0)return;
 let j=f;const tx=[];while(j<cs.length&&!cs[j].num){tx.push(cs[j]);j++}
 const ns=cs.slice(j).filter(c=>c.num),joined=tx.map(c=>c.s).join(' ');
 const ok=ns.length&&/[\u0600-\u06ff]/.test(joined)&&!/میانگین|مجموع|جمع کل|تعداد/.test(joined)&&ns.filter(c=>{const v=+dg(c.s);return v>=0&&v<=20}).length*2>=ns.length;
-if(ok)rows.push({tx:tx.map(c=>c.s),ns});else cs.forEach(c=>{if(!c.num)heads.push(c)})}));
+if(ok)rows.push({tx:tx.map(c=>c.s),ns,y:L.y,pi});else cs.forEach(c=>{if(!c.num)heads.push({...c,pi})})}));
 const cen=rows.flatMap(r=>r.ns.map(c=>c.c)).sort((a,b)=>a-b),cl=[];
 cen.forEach(c=>{const l=cl[cl.length-1];if(l&&c-l.max<=12){l.max=c;l.sum+=c;l.n++}else cl.push({max:c,sum:c,n:1})});
 const cols=cl.map(l=>l.sum/l.n).sort((a,b)=>b-a);
 rows.forEach(r=>{r.v=cols.map(()=>null);r.ns.forEach(c=>{let b=0,bd=1e9;cols.forEach((m,i)=>{const d=Math.abs(m-c.c);if(d<bd){bd=d;b=i}});if(r.v[b]==null)r.v[b]=+dg(c.s)})});
-const map=cols.map(()=>'');
+const map=cols.map(()=>''),r0=rows[0],hz=r0?heads.filter(h=>h.pi==r0.pi&&h.y>r0.y&&h.y-r0.y<=90&&!/[:：]/.test(h.s)):[];
 if(cols.length){const gap=cols.length>1?Math.abs(cols[0]-cols[cols.length-1])/(cols.length-1):60;
-heads.forEach(h=>{const t=nk(h.s);const e=KW.find(([c,ws])=>ws.some(w=>t.includes(nk(w))));if(!e)return;
+hz.forEach(h=>{const t=nk(h.s);const e=KW.find(([c,ws])=>ws.some(w=>t.includes(nk(w))));if(!e)return;
 let b=0,bd=1e9;cols.forEach((m,i)=>{const d=Math.abs(m-h.c);if(d<bd){bd=d;b=i}});if(bd<=gap*.6&&!map[b])map[b]=e[0]});
 if(!map.some(Boolean)){const seq=cols.length==11?C.map(c=>c[0]):cols.length==10?C.map(c=>c[0]).filter(c=>c!='adab'):null;if(seq)seq.forEach((c,i)=>{map[i]=c})}}
 let fin=-1,course='';
 if(cols.length){const gap=cols.length>1?Math.abs(cols[0]-cols[cols.length-1])/(cols.length-1):60,P1=nk('نمره پایانی');
-let cand=heads.filter(h=>nk(h.s).includes(nk('پایان')));const ph=cand.filter(h=>nk(h.s).includes(P1));
+let cand=hz.filter(h=>nk(h.s).includes(nk('پایان')));const ph=cand.filter(h=>nk(h.s).includes(P1));
 if(ph.length)cand=ph;else cand.sort((x,y)=>x.c-y.c);
 for(const h of cand){let b=-1,bd=1e9;cols.forEach((m,i)=>{const d=Math.abs(m-h.c);if(d<bd){bd=d;b=i}});if(b>=0&&bd<=gap*.9){fin=b;break}}}
 const CK=[['riazi',['ریاضی']],['oloom',['علوم']],['ghera',['قرائت','قرایت']],['imla',['املا']],['insha',['انشا']],['arabi',['عربی']],['motale',['مطالعات']],['maaref',['معارف','پیام های آسمان','پیامهای آسمان','پیام‌های آسمان','تعلیمات دینی','دین و زندگی']],['kar',['کار و فناوری','کار و فن']],['honar',['هنر']]];
 for(const h of heads){const t=nk(h.s),e=CK.find(([c,ws])=>ws.some(w=>t.includes(nk(w))));if(e){course=e[0];break}}
+const labels=cols.map(()=>[]);
+if(cols.length){const gp=cols.length>1?Math.abs(cols[0]-cols[cols.length-1])/(cols.length-1):60,ys=[...new Set(hz.map(h=>h.y))].sort((a,b)=>a-b);
+ys.forEach(y=>{const lab=labels.map(l=>l.length>0);hz.filter(h=>h.y==y).forEach(h=>{const rad=Math.max((h.w||0)/2,gp*.5);let tg=[];cols.forEach((m,i)=>{if(lab[i]&&Math.abs(m-h.c)<=rad)tg.push(i)});
+if(!tg.length){let b=-1,bd=1e9;cols.forEach((m,i)=>{const d=Math.abs(m-h.c);if(d<bd){bd=d;b=i}});if(b>=0&&bd<=gp*.5)tg=[b]}
+tg.forEach(i=>{if(!labels[i].includes(h.s))labels[i].unshift(h.s)})})})}
 const hn=heads.map(h=>nk(h.s)),term=hn.some(t=>t.includes(nk('نوبت دوم')))?2:hn.some(t=>t.includes(nk('نوبت اول')))?1:0;
-return{rows,cols:cols.length,map,auto:map.slice(),fin,course,term}}
+return{rows,cols:cols.length,map,auto:map.slice(),fin,course,term,labels:labels.map(l=>l.join(' › '))}}
 const nz=x=>String(x).replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/ة/g,'ه').trim();
 const pdfName=(r,o)=>{const t=r.tx.map(nz);return o=='join'?{n:t.join(' ').trim(),f:''}:o=='ln'?{n:t.slice(0,2).join(' ').trim(),f:(t[2]||'').trim()}:{n:(t[0]||'').trim(),f:t.slice(1).join(' ').trim()}};
 function pdfFind(idx,n){return idx.get(nk(n))||idx.get(nkr(n))}
@@ -616,10 +621,10 @@ const co='<option value="">— نادیده —</option>'+C.filter(c=>c[0]!='ada
 const hit=P.rows.filter(r=>pdfFind(idx,pdfName(r,P.opt).n)).length;
 d.style.width='min(96vw,760px)';d.addEventListener('close',()=>{d.style.width=''},{once:true});
 d.innerHTML=`<div class="dgh"><b>📄 ورود نمرات از PDF</b><button class="x" aria-label="بستن" onclick="$('#dg').close()">✕</button></div><div class="dgb" style="max-height:80vh;overflow:auto"><div class="mu">${fm(P.rows.length)} دانش‌آموز و ${fm(P.cols)} ستون نمره پیدا شد. ستون‌ها از راست به چپ شماره‌گذاری شده‌اند. ${P.term==1?'<b style="color:#c92a2a">⚠ این برگه «نوبت اول» است؛ فقط برگه‌ی نوبت دوم را وارد کنید.</b> ':''}${P.fin>=0?'ستون «نمره پایانی» '+(P.term==2?'نوبت دوم ':'')+(P.fixed?'و درس بالای صفحه ':'')+'خودکار پیدا شد. ':''}ستونی را که می‌خواهید وارد شود انتخاب کنید؛ بقیه ستون‌ها وارد نمی‌شوند.</div>
-<div class="fm" style="grid-template-columns:1fr 1fr"><div><label>کدام ستون وارد شود؟</label><select onchange="pdfCol(this.value)">${P.map.map((_,i)=>`<option value="${i}" ${P.col==i?'selected':''}>ستون ${fm(i+1)}${P.rows[0]&&P.rows[0].v[i]!=null?' (مثلاً '+fm(P.rows[0].v[i])+')':''}${P.auto[i]?' · '+esc(CN[P.auto[i]]):''}</option>`).join('')}<option value="-1" ${P.col<0?'selected':''}>همه ستون‌ها طبق عنوان درس‌ها</option></select></div><div><label>به کدام درس وارد شود؟</label><select ${P.col<0?'disabled':''} onchange="PD.course=this.value;pdfCol(PD.col)"><option value="">— انتخاب کنید —</option>${C.filter(c=>c[0]!='adab').map(c=>`<option value="${c[0]}" ${P.course==c[0]?'selected':''}>${esc(c[1])}</option>`).join('')}</select></div></div>
+<div class="fm" style="grid-template-columns:1fr 1fr"><div><label>کدام ستون وارد شود؟</label><select onchange="pdfCol(this.value)">${P.map.map((_,i)=>`<option value="${i}" ${P.col==i?'selected':''}>ستون ${fm(i+1)}${P.labels&&P.labels[i]?' — '+esc(P.labels[i]):''}${P.rows[0]&&P.rows[0].v[i]!=null?' (مثلاً '+fm(P.rows[0].v[i])+')':''}${!(P.labels&&P.labels[i])&&P.auto[i]?' · '+esc(CN[P.auto[i]]):''}</option>`).join('')}<option value="-1" ${P.col<0?'selected':''}>همه ستون‌ها طبق عنوان درس‌ها</option></select></div><div><label>به کدام درس وارد شود؟</label><select ${P.col<0?'disabled':''} onchange="PD.course=this.value;pdfCol(PD.col)"><option value="">— انتخاب کنید —</option>${C.filter(c=>c[0]!='adab').map(c=>`<option value="${c[0]}" ${P.course==c[0]?'selected':''}>${esc(c[1])}</option>`).join('')}</select></div></div>
 <div class="fm" style="grid-template-columns:1fr 1fr"><div><label>پایه</label><select onchange="PD.g=+this.value">${[7,8,9].map(g=>`<option value="${g}" ${g==P.g?'selected':''}>${GN[g]}</option>`).join('')}</select></div><div><label>ستون‌های نام در PDF</label><select onchange="PD.opt=this.value;pdfView()"><option value="join" ${P.opt=='join'?'selected':''}>همه = نام و نام خانوادگی</option><option value="nf" ${P.opt=='nf'?'selected':''}>نام و نام خانوادگی، سپس نام پدر</option><option value="ln" ${P.opt=='ln'?'selected':''}>نام، نام خانوادگی، (نام پدر)</option></select></div></div>
 <div class="mu" style="margin:6px 0">${fm(hit)} نفر از ${fm(P.rows.length)} نفر با دانش‌آموزان فعلی مدرسه یکی شد${ROLE=='manager'?'؛ بقیه نادیده گرفته می‌شوند':'؛ بقیه به‌عنوان دانش‌آموز جدید اضافه می‌شوند'}.</div>
-<div class="sc"><table><tr><th>نام</th>${P.map.map((m,i)=>`<th><select onchange="PD.map[${i}]=this.value">${co.replace('value="'+m+'"','value="'+m+'" selected')}</select></th>`).join('')}</tr>${pv.map(r=>`<tr><td class="l">${esc(pdfName(r,P.opt).n)}</td>${r.v.map((v,i)=>`<td style="${P.map[i]?'font-weight:700':'opacity:.3'}">${v==null?'—':fm(v)}</td>`).join('')}</tr>`).join('')}</table></div>
+<div class="sc"><table><tr><th>نام</th>${P.map.map((m,i)=>`<th><div class="mu" style="font-size:11px;margin-bottom:3px">${esc((P.labels&&P.labels[i])||'ستون '+fm(i+1))}</div><select onchange="PD.map[${i}]=this.value">${co.replace('value="'+m+'"','value="'+m+'" selected')}</select></th>`).join('')}</tr>${pv.map(r=>`<tr><td class="l">${esc(pdfName(r,P.opt).n)}</td>${r.v.map((v,i)=>`<td style="${P.map[i]?'font-weight:700':'opacity:.3'}">${v==null?'—':fm(v)}</td>`).join('')}</tr>`).join('')}</table></div>
 <div class="bar" style="margin:8px 0 0"><button class="btn" onclick="pdfApply()">ورود نمرات به برنامه</button></div></div>`;
 d.showModal?d.showModal():d.setAttribute('open','')}
 function pdfApply(){const P=PD,idx=pdfIdx(),g='g'+P.g;let upd=0,add=0,bad=0;const miss=[];
